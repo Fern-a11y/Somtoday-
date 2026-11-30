@@ -1,0 +1,847 @@
+/* =====================================================================
+   SOMtoday — instellingen: het eigen paneel en de tabbladen in SOMtoday's
+   venster
+
+   Dezelfde tokens als de rest van de extensie, dus het volgt het thema van
+   je school en donkere modus zonder extra werk.
+   ===================================================================== */
+
+/* ------------------------------------------------ verborgen tekst ---- */
+
+.sce-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------- Mijn gegevens: spoiler -- */
+
+/* De privégegevens in SOMtoday's eigen instellingen staan standaard achter
+   een waas. Je naam blijft leesbaar (die rij krijgt geen data-sce-priv), de
+   rest wordt pas zichtbaar als je erop dubbelklikt. Alleen op het tabblad
+   *Mijn gegevens*: op Weergave of Agenda zet settings.js niets aan. */
+
+[data-sce-priv='1'] {
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+[data-sce-priv='1'] .sce-priv-fog,
+[data-sce-priv='1'].sce-priv-fog {
+  filter: blur(5px);
+  -webkit-filter: blur(5px);
+  user-select: none;
+  transition: filter 0.18s ease;
+}
+
+[data-sce-priv='1'][data-sce-priv-open='1'] .sce-priv-fog,
+[data-sce-priv='1'][data-sce-priv-open='1'].sce-priv-fog {
+  filter: none;
+  -webkit-filter: none;
+  user-select: auto;
+}
+
+[data-sce-priv='1']:hover {
+  background-color: var(--bg-neutral-weakest, rgba(0, 0, 0, 0.03));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sce-priv='1'] .sce-priv-fog,
+  [data-sce-priv='1'].sce-priv-fog {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------ het paneel -------- */
+
+.sce-set-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font: var(--body-content-normal-regular, 400 15px/1.45 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-set-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 20, 32, 0.45);
+}
+
+.sce-set-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: min(88vh, 780px);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-x-large, 12px);
+  background: var(--bg-neutral-none, #fff);
+  box-shadow: var(--shadow-strong, 0 18px 48px rgba(9, 20, 32, 0.28));
+  overflow: hidden;
+}
+
+.sce-set-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-bottom: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+}
+
+.sce-set-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-set-logo svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.sce-set-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sce-set-title {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-3, 700 18px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-set-sub {
+  margin: 2px 0 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 13px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-set-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-max, 50px);
+  background: none;
+  color: var(--action-neutral-normal, #576275);
+  cursor: pointer;
+}
+
+.sce-set-close:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-set-close svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.sce-set-body {
+  flex: 1 1 auto;
+  padding: 6px 18px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sce-set-group {
+  padding: 12px 0 4px;
+}
+
+.sce-set-group + .sce-set-group {
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+}
+
+.sce-set-group-title {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 13px/1.3 "Open Sans", sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sce-set-group-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sce-set-group-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sce-set-group[data-group="weergave"] .sce-set-group-icon { color: #4263eb; }
+.sce-set-group[data-group="rooster"] .sce-set-group-icon { color: #16834a; }
+.sce-set-group[data-group="studiewijzer"] .sce-set-group-icon { color: #0f766e; }
+.sce-set-group[data-group="cijfers"] .sce-set-group-icon { color: #7c3aed; }
+
+/* SOMtoday's tab icon element can inherit a coloured tile from its native
+   tab skin. Keep the colour on the SVG stroke only: the modal/page surface
+   remains visible behind every settings icon (selected and unselected). */
+sl-account-modal-tab i.svg,
+sl-account-modal-tab[id^="sce-settings-tab-"] i.svg {
+  color: var(--sce-tab-icon-color, currentColor);
+  font-size: 0;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+sl-account-modal-tab[id^="sce-settings-tab-"] i.svg .sce-settings-tab-svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sce-set-group-hint {
+  margin: 2px 0 8px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12px/1.35 "Open Sans", sans-serif);
+}
+
+/* ------------------------------------------------ een schakelaar ---- */
+
+.sce-set-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 2px;
+  border-radius: var(--border-radius-normal, 6px);
+  cursor: pointer;
+}
+
+.sce-set-row:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-set-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sce-set-label {
+  display: block;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-normal-semi, 600 14px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-set-hint {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12.5px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-set-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sce-set-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 22px;
+  margin-top: 2px;
+  border: var(--thinnest-solid-neutral-strong, 1px solid #8b98a5);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-weak, #e6ebef);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.sce-set-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-none, #fff);
+  box-shadow: 0 1px 2px rgba(9, 20, 32, 0.25);
+  transition: transform 140ms ease;
+}
+
+.sce-set-row.is-on .sce-set-switch {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--action-primary-normal, #0068cc);
+}
+
+.sce-set-row.is-on .sce-set-knob {
+  transform: translateX(18px);
+}
+
+.sce-set-input:focus-visible + .sce-set-switch,
+.sce-set-switch:focus-within {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------ keuzes en schuifjes */
+
+/* een rij die zijn knoppen of schuifje onder de tekst zet */
+.sce-set-row--stack {
+  display: block;
+  padding: 10px 2px 12px;
+  cursor: default;
+}
+
+.sce-set-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-set-opt {
+  flex: 1 1 auto;
+  min-width: 72px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-normal, 6px);
+  background: transparent;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-semi, 600 12.5px/1.2 "Open Sans", sans-serif);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.sce-set-opt:hover {
+  background: var(--bg-neutral-weak, #e6ebef);
+}
+
+/* Het gekozen hokje is gevuld met de primaire kleur en de tekst erop krijgt
+   tekst hoort bij de kleurkolom van Somtoday (`--blue-60` met `--grey-0`
+   erop), net als bij SOMtoday's eigen knoppen. */
+.sce-set-opt.is-on {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--action-primary-normal, #0068cc);
+  color: var(--fg-on-primary-normal, #fff);
+  box-shadow: 0 1px 3px rgba(9, 20, 32, 0.12);
+}
+
+.sce-set-opt:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+.sce-set-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sce-set-range {
+  flex: 1 1 auto;
+  height: 4px;
+  margin: 8px 0;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-weak, #e6ebef);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.sce-set-range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 1px 4px rgba(9, 20, 32, 0.3);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.sce-set-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action-primary-normal, #0068cc);
+}
+
+.sce-set-range:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 4px;
+}
+
+.sce-set-out {
+  flex: 0 0 auto;
+  min-width: 44px;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 12.5px/1.2 "Open Sans", sans-serif);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sce-set-pause-count-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-semi, 600 12.5px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-set-pause-count-wrap input,
+.sce-set-pause-field input {
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-neutral-normal, #c7cfd6);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 13px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-set-pause-count-wrap input { width: 76px; }
+.sce-set-pause-list { display: grid; gap: 7px; margin-top: 8px; }
+.sce-set-pause-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+.sce-set-pause-name { min-width: 76px; color: var(--text-strong, #181c20); font-weight: 600; }
+.sce-set-pause-field { display: inline-flex; align-items: center; gap: 6px; color: var(--text-weak, #576275); font-size: 12px; }
+.sce-set-pause-field input { width: 112px; }
+.sce-set-pause-count-wrap input:focus-visible,
+.sce-set-pause-field input:focus-visible { outline: 2px solid var(--border-primary-strong, #004a94); outline-offset: 1px; }
+
+/* ------------------------------------- in SOMtoday's instellingenvenster */
+
+/* Onze tabbladen (Rooster, Studiewijzer, Menu & weergave) tonen hun
+   inhoud *in* het venster, op de plek waar Profiel en Weergave hun inhoud
+   zetten. SOMtoday's eigen inhoud gaat zolang opzij. */
+[data-sce-set-hide="1"] {
+  display: none !important;
+}
+
+/* de kop van SOMtoday's venster leesbaar houden, ook als het venster
+   zelf een donkere achtergrond heeft */
+sl-account-modal[data-sce-set-theme="light"] sl-account-modal-header,
+sl-account-modal[data-sce-set-theme="light"] sl-account-modal-header * {
+  color: #181c20 !important;
+  fill: #181c20;
+}
+
+sl-account-modal[data-sce-set-theme="dark"] sl-account-modal-header,
+sl-account-modal[data-sce-set-theme="dark"] sl-account-modal-header * {
+  color: #eef3fa !important;
+  fill: #eef3fa;
+}
+
+.sce-set-inline {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 22px 26px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-normal-regular, 400 15px/1.5 "Open Sans", sans-serif);
+}
+
+.sce-set-inline[hidden] {
+  display: none !important;
+}
+
+/* de vangnet-stand: geen duidelijke plek voor het paneel gevonden, dan
+   ligt het bovenop SOMtoday's eigen inhoud in plaats van ernaast */
+.sce-set-inline[data-sce-mode="cover"] {
+  flex: 0 0 auto;
+  max-width: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* De rijen blijven even breed als SOMtoday's eigen instellingen; staat ons
+   paneel rechts van de tabbladen, dan wordt de kolom anders veel te wijd. */
+.sce-set-inline > .sce-set-inline-body,
+.sce-set-inline > .sce-set-inline-foot {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.sce-set-inline-body {
+  display: block;
+  flex: 0 1 720px;
+  min-width: 0 !important;
+  width: min(100%, 720px) !important;
+  max-width: 720px !important;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  margin-inline: auto !important;
+}
+
+.sce-set-inline,
+.sce-set-inline * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* SOMtoday's account modal is a flex row. Some builds leave its content
+   column at min-width:auto, so a long label can force the whole settings view
+   past the right edge. Let the host and its owning content column shrink. */
+sl-account-modal :is(main, [class*="content"], [class*="pane"], [class*="container"]):has(> .sce-set-inline) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: clip;
+}
+
+.sce-set-inline .sce-set-group-hint,
+.sce-set-inline .sce-set-hint,
+.sce-set-inline .sce-set-sub,
+.sce-set-inline .sce-set-sub p,
+.sce-set-inline .sce-set-label {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.sce-set-inline .sce-set-group,
+.sce-set-inline .sce-set-rows,
+.sce-set-inline .sce-set-row,
+.sce-set-inline .sce-set-text,
+.sce-set-inline .sce-set-label,
+.sce-set-inline .sce-set-panel,
+.sce-set-inline .sce-panel {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.sce-set-inline .sce-set-label,
+.sce-set-inline .sce-set-group-hint,
+.sce-set-inline .sce-set-hint {
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.sce-set-inline .sce-set-group-hint,
+.sce-set-inline .sce-set-hint {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.sce-set-inline .sce-set-opts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.sce-set-inline .sce-set-opt {
+  flex: 1 1 130px;
+  min-width: 72px;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+/* de eerste groep begint meteen onder de tabbladen: geen dubbele kop */
+.sce-set-inline .sce-set-group {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.sce-set-inline .sce-set-group-title {
+  margin-top: 0;
+}
+
+.sce-set-inline .sce-set-row {
+  padding: 12px 2px;
+  border-radius: var(--border-radius-normal, 6px);
+}
+
+.sce-set-inline .sce-set-row--stack {
+  padding: 12px 2px 14px;
+}
+
+.sce-set-inline-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+}
+
+.sce-set-inline-foot .sce-set-saved {
+  flex: 1 1 auto;
+}
+
+/* de tabbladen zelf: hetzelfde uiterlijk als SOMtoday's eigen tabs */
+sl-account-modal-tab[id^="sce-settings-tab-"] {
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  /* Reset-/actieknoppen hebben soms een lange tekst naast een smalle
+     beschrijving. Laat die rij op kleine modalbreedtes stapelen; anders
+     kan de beschrijving tot een paar pixels krimpen en lijkt tekst buiten
+     het instellingenvenster te lopen. */
+  .sce-set-modal .sce-set-row--action,
+  .sce-set-inline .sce-set-row--action {
+    flex-wrap: wrap;
+  }
+
+  .sce-set-modal .sce-set-row--action .sce-set-text,
+  .sce-set-inline .sce-set-row--action .sce-set-text {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .sce-set-modal .sce-set-row--action .sce-btn,
+  .sce-set-inline .sce-set-row--action .sce-btn {
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-left: auto;
+    white-space: normal;
+  }
+
+  .sce-set-inline {
+    padding: 14px 14px 22px;
+  }
+}
+
+/* ------------------------------------------------ voettekst -------- */
+
+.sce-set-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-set-saved {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12.5px/1.3 "Open Sans", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------ donkere modus ----- */
+
+/* Het paneel heeft eigen kleuren, los van SOMtoday's tokens én los van de
+   achtergrondlaag. Zo blijft de tekst leesbaar in donkere modus en ook als
+   er een foto achter de pagina staat: de kaart is altijd potdicht. */
+.sce-set-modal,
+.sce-set-inline {
+  --sce-panel-bg: #ffffff;
+  --sce-panel-card: #ffffff;
+  --sce-panel-soft: #f4f6f8;
+  --sce-panel-line: #e3e8ee;
+  --sce-panel-text: #14181d;
+  --sce-panel-text-soft: #414b55;
+  --sce-panel-text-weak: #5c6773;
+  --sce-panel-link: #0b5cd5;
+  --sce-panel-warn-bg: #fff1cc;
+  --sce-panel-warn-text: #5a3d00;
+  --sce-panel-accent-bg: #e8f0fb;
+  --sce-panel-accent-text: #0b4a99;
+}
+
+html.dark .sce-set-modal,
+html.night .sce-set-modal,
+html[data-sce-dark="1"] .sce-set-modal,
+html.dark .sce-set-inline,
+html.night .sce-set-inline,
+html[data-sce-dark="1"] .sce-set-inline,
+.sce-set-modal[data-sce-scheme="dark"],
+.sce-set-inline[data-sce-scheme="dark"] {
+  --sce-panel-bg: #1b2025;
+  --sce-panel-card: #232a30;
+  --sce-panel-soft: #262e35;
+  --sce-panel-line: #3a444e;
+  --sce-panel-text: #f3f6f9;
+  --sce-panel-text-soft: #cfd7df;
+  --sce-panel-text-weak: #a8b3bd;
+  --sce-panel-link: #9cc4ff;
+  --sce-panel-warn-bg: #4a3a12;
+  --sce-panel-warn-text: #ffe6a3;
+  --sce-panel-accent-bg: #23384f;
+  --sce-panel-accent-text: #cfe3ff;
+  color: var(--sce-panel-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .sce-set-modal {
+    color: var(--sce-panel-text, #f5f7f9);
+  }
+}
+
+.sce-set-card {
+  background: var(--sce-panel-bg, #fff);
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-set-head,
+.sce-set-foot,
+.sce-set-tabs {
+  background: var(--sce-panel-bg, #fff);
+}
+
+.sce-set-title,
+.sce-set-group-title,
+.sce-set-label {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-set-sub,
+.sce-set-group-hint,
+.sce-set-hint,
+.sce-set-saved {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+/* ------------------------------------------------ telefoon ---------- */
+
+@media (max-width: 600px) {
+  .sce-set-card {
+    max-height: 92vh;
+  }
+
+  .sce-set-head {
+    padding: 14px 14px 12px;
+  }
+
+  .sce-set-body {
+    padding: 4px 14px 10px;
+  }
+
+  .sce-set-foot {
+    padding: 10px 14px;
+  }
+}
+
+/* ------------------------------------------------ nieuwe indeling -- */
+
+/* een tussenkop in een tabblad, zoals "Te doen:" of "Weekplanner:" */
+.sce-set-sub {
+  margin: 18px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-neutral-subtle, #e7eaee);
+}
+
+.sce-set-sub:first-child {
+  margin-top: 6px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sce-set-sub h4 {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: 700 12px/1.3 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sce-set-sub p {
+  margin: 4px 0 0;
+  color: var(--text-weak, #576275);
+  font: 400 12px/1.5 "Open Sans", system-ui, sans-serif;
+}
+
+/* de rij van "Gebruik systeemvoorkeur" staat los boven de rest */
+.sce-set-row[data-sys="1"] {
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--bg-elevated-weak, #dbe3e9);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #b9c6cf);
+}
+
+/* staat die aan, dan lezen de rijen eronder alleen nog maar */
+.sce-set-group.is-sys .sce-set-rows {
+  opacity: 0.55;
+}
+
+.sce-set-group.is-sys .sce-set-rows .sce-set-row,
+.sce-set-group.is-sys .sce-set-rows .sce-set-opt,
+.sce-set-group.is-sys .sce-set-rows input {
+  cursor: default;
+}
+
+/* een knop als rij (Reset rooster wijzigingen) */
+.sce-set-row--action {
+  align-items: center;
+}
+
+.sce-set-row--action .sce-btn {
+  flex: 0 0 auto;
+}
+
+/* de the mapacks onder Uiterlijk */
+.sce-uiterlijk-packs-blok {
+  margin-top: 8px;
+}
+
+.sce-uiterlijk-packs-inner .sce-panel:first-child {
+  padding-top: 0;
+}

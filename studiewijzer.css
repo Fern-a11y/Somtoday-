@@ -1,0 +1,1474 @@
+/* =====================================================================
+   SOMtoday Studiewijzer — statussen & notities (v2.1)
+
+   Every colour, radius, shadow and font comes from SOMtoday's own design
+   tokens, so the extra UI follows the school theme, light/dark mode and
+   the Open Sans typography. Literal fallbacks are only a safety net.
+   ===================================================================== */
+
+/* ------------------------------------------------ status on a task -- */
+
+/* De vier statussen zijn semantisch en moeten uit elkaar te houden zijn:
+   rood = nog niets, oranje = mee bezig, geel = bijna klaar, groen = klaar.
+   Daarom staan hier vier vaste kleuren (geen school-token die toevallig ook
+   groen kan zijn) en wordt de tint met color-mix op het paginavlak gelegd,
+   zodat donkere modus vanzelf meegaat. */
+:root {
+  --sce-c-rood: #d32f0d;
+  --sce-c-oranje: #e2680f;
+  --sce-c-geel: #e8a400;
+  --sce-c-groen: #2f7d32;
+  --sce-status-rood: var(--sce-c-rood);
+  --sce-status-oranje: var(--sce-c-oranje);
+  --sce-status-geel: var(--sce-c-geel);
+  --sce-status-groen: var(--sce-c-groen);
+}
+
+/* the tint that tells you how far along a task is; SOMtoday itself does
+   exactly this for a finished task (--bg-positive-weakest) */
+sl-studiewijzer-item[data-sce-status="rood"],
+sl-studiewijzer-item.sce-status.sce-status-rood {
+  background-color: var(--bg-negative-weakest, #ffe8e3) !important;
+  background-color: color-mix(in srgb, var(--sce-c-rood) 24%, var(--bg-neutral-none, #fff)) !important;
+  border-left-color: var(--sce-c-rood) !important;
+}
+
+sl-studiewijzer-item[data-sce-status="oranje"],
+sl-studiewijzer-item.sce-status.sce-status-oranje {
+  background-color: var(--bg-warning-weak, #fddbc0) !important;
+  background-color: color-mix(in srgb, var(--sce-c-oranje) 34%, var(--bg-neutral-none, #fff)) !important;
+  border-left-color: var(--sce-c-oranje) !important;
+}
+
+sl-studiewijzer-item[data-sce-status="geel"],
+sl-studiewijzer-item.sce-status.sce-status-geel {
+  background-color: var(--bg-accent-weak, #fee7c1) !important;
+  background-color: color-mix(in srgb, var(--sce-c-geel) 46%, var(--bg-neutral-none, #fff)) !important;
+  border-left-color: var(--sce-c-geel) !important;
+}
+
+sl-studiewijzer-item[data-sce-status="groen"],
+sl-studiewijzer-item.sce-status.sce-status-groen {
+  background-color: var(--bg-positive-weakest, #ebf9ec) !important;
+  border-left-color: var(--sce-c-groen) !important;
+}
+
+/* coloured dot in front of the subject */
+.sce-status-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--action-neutral-normal, #576275);
+  vertical-align: middle;
+}
+
+.sce-status-dot[data-status="rood"] { background: var(--sce-c-rood); }
+.sce-status-dot[data-status="oranje"] { background: var(--sce-c-oranje); }
+.sce-status-dot[data-status="geel"] { background: var(--sce-c-geel); }
+.sce-status-dot[data-status="groen"] { background: var(--sce-c-groen); }
+
+/* little pencil when the task has a note */
+.sce-note-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  color: var(--text-weak, #576275);
+  vertical-align: middle;
+}
+
+.sce-note-icon svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+
+/* the checkbox gets a ring in the status colour (the snapshot has no border
+   on the box itself, so the ring is drawn explicitly) */
+hmy-checkbox.sce-has-status .checkmark {
+  border: 2px solid var(--sce-status-color, var(--action-neutral-normal, #576275));
+  background-color: var(--bg-neutral-none, #fff);
+}
+
+/* ------------------------------------- taken op het rooster ---------- */
+
+/* "Taken op het rooster" uit: de takenbalk boven elke dag verdwijnt, en
+   daarmee ook het lijstje dat je eruit openklapt. Een schoon rooster, zonder
+   dat er iets aan je gegevens verandert. */
+html[data-sce-rooster-taken="0"] sl-rooster-huiswerk-stack,
+html[data-sce-rooster-taken="0"] sl-rooster-huiswerk-dropdown-items,
+html[data-sce-rooster-taken="0"] sl-popup:has(sl-rooster-huiswerk-maatregel-detail) {
+  display: none !important;
+}
+
+/* De koker om de balk heen houdt zijn eigen hoogte (`grid-template-rows: 40px`,
+   in de HTML zelf gezet): zonder de balk bleef daar een lege strook staan.
+   Die klappen we dus mee in, zodat de dagkop gewoon eindigt bij de datum. */
+html[data-sce-rooster-taken="0"] :is(.stacks, .week-huiswerk-maatregel-container):has(sl-rooster-huiswerk-stack),
+html[data-sce-rooster-taken="0"] .dagen .dag .stacks {
+  grid-template-rows: 0 0 !important;
+  grid-auto-rows: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ------------------------------------------- kleine weergave (balk) -- */
+
+/* De knop staat in de balk van SOMtoday zelf (originele weergave), links van
+   Modus. Hij ziet er hetzelfde uit als die knop, zodat de balk één geheel
+   blijft. */
+.sce-sw-klein svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  margin-right: 6px;
+}
+
+.sce-sw-klein.is-active {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-sw-klein.is-active:hover {
+  background: var(--bg-primary-weak, #cfe4fb);
+}
+
+.sce-sw-klein:not(.is-active):hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  border-color: var(--border-neutral-strongest, #576275);
+}
+
+/* Klein: alleen het vak. De beschrijving onder de titel gaat weg — in de
+   nieuwe weergave doet de CSS van die kaartjes hetzelfde. */
+html[data-sce-sw-klein="1"] sl-studiewijzer-item .omschrijving,
+html[data-sce-sw-klein="1"] sl-studiewijzer-item .beschrijving,
+html[data-sce-sw-klein="1"] sl-studiewijzer-item .beschrijving-container,
+html[data-sce-sw-klein="1"] sl-studiewijzer-item .info .sub-title {
+  display: none !important;
+}
+
+/* smal scherm: het woord valt weg, het icoon blijft */
+@media (max-width: 1100px) {
+  .sce-sw-klein .sce-sw-klein-label {
+    display: none;
+  }
+
+  .sce-sw-klein svg {
+    margin-right: 0;
+  }
+}
+
+/* ------------------------------------------------ modus-schakelaar -- */
+
+.sce-sw-mode svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.sce-sw-mode.is-active {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-sw-mode.is-active:hover {
+  background: var(--bg-primary-weak, #cfe4fb);
+}
+
+.sce-sw-mode:not(.is-active):hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  border-color: var(--border-neutral-strongest, #576275);
+}
+
+/* smal scherm: de strip scrolt horizontaal, dus het label blijft staan —
+   alleen de stand (": status") vervalt; het icoon en aria-pressed zeggen
+   genoeg en de knop blijft even breed als de andere knoppen */
+@media (max-width: 1100px) {
+  .sce-sw-mode .sce-sw-mode-state {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------- status menu -- */
+
+.sce-status-menu {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: 264px;
+  padding: 6px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgb(56 64 76 / 25%));
+  font-family: "Open Sans", system-ui, sans-serif;
+  animation: sce-sw-pop 0.12s ease-out both;
+}
+
+@keyframes sce-sw-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-status-menu {
+    animation: none;
+  }
+}
+
+.sce-status-menu-head {
+  margin: 2px 0 6px;
+  padding: 0 10px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 12px/1.4 "Open Sans", sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sce-status-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--border-radius-normal, 6px);
+  background: none;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sce-status-option:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-status-option:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: -2px;
+}
+
+
+.sce-status-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sce-status-label {
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-status-hint {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 12px/1.4 "Open Sans", sans-serif);
+}
+
+/* the round colour swatch: empty ring, filled with the status colour */
+.sce-status-swatch {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--action-neutral-normal, #576275);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-none, #fff);
+}
+
+.sce-status-swatch svg {
+  width: 11px;
+  height: 11px;
+  fill: var(--fg-on-negative-normal, #fff);
+  display: none;
+}
+
+.sce-status-swatch[data-status="rood"] { border-color: var(--sce-c-rood); }
+.sce-status-swatch[data-status="oranje"] { border-color: var(--sce-c-oranje); }
+.sce-status-swatch[data-status="geel"] { border-color: var(--sce-c-geel); }
+.sce-status-swatch[data-status="groen"] { border-color: var(--sce-c-groen); }
+
+.sce-status-option[aria-checked="true"] .sce-status-swatch[data-status="rood"] { background: var(--sce-c-rood); }
+.sce-status-option[aria-checked="true"] .sce-status-swatch[data-status="oranje"] { background: var(--sce-c-oranje); }
+.sce-status-option[aria-checked="true"] .sce-status-swatch[data-status="geel"] { background: var(--sce-c-geel); }
+.sce-status-option[aria-checked="true"] .sce-status-swatch[data-status="groen"] { background: var(--sce-c-groen); }
+
+.sce-status-option[aria-checked="true"] .sce-status-swatch svg {
+  display: block;
+}
+
+.sce-status-swatch[data-status="geel"] svg {
+  fill: var(--fg-on-accent-normal, #181c20);
+}
+
+.sce-status-option[data-status="rood"] { --sce-chip: var(--sce-c-rood); }
+.sce-status-option[data-status="oranje"] { --sce-chip: var(--sce-c-oranje); }
+.sce-status-option[data-status="geel"] { --sce-chip: var(--sce-c-geel); }
+.sce-status-option[data-status="groen"] { --sce-chip: var(--sce-c-groen); }
+
+.sce-status-tick {
+  margin-left: auto;
+  color: var(--sce-chip, var(--action-primary-normal, #005eb8));
+  opacity: 0;
+}
+
+.sce-status-tick svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.sce-status-option[aria-checked="true"] .sce-status-tick {
+  opacity: 1;
+}
+
+.sce-status-clear {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: none;
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 0 0 var(--border-radius-normal, 6px) var(--border-radius-normal, 6px);
+  background: none;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 12px/1.4 "Open Sans", sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sce-status-clear:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-status-clear:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: -2px;
+}
+
+/* ------------------------------------------- task sheet (notes) ----- */
+
+/* het blok zelf: hetzelfde of het nu in SOMtoday's paneel hangt of in
+   onze eigen lade */
+.sce-sw-detail [hidden],
+.sce-sw-drawer [hidden] {
+  display: none !important;
+}
+
+.sce-sw-detail {
+  display: flex;
+  flex-direction: column;
+  font-family: "Open Sans", system-ui, sans-serif;
+  color: var(--text-strong, #181c20);
+  background: var(--bg-elevated-none, #fff);
+  border-radius: var(--border-radius-large, 12px);
+}
+
+/* in SOMtoday's eigen paneel: geen eigen kaart, maar een blok onderaan */
+.sce-sw-detail--embedded {
+  margin: 20px 0 8px;
+  padding-top: 18px;
+  background: transparent;
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 0;
+}
+
+.sce-sw-detail--embedded .sce-sw-iconbtn,
+.sce-sw-detail--embedded .sce-sw-foot,
+.sce-sw-detail--embedded .sce-sw-head,
+.sce-sw-detail--notext .sce-sw-textsection {
+  display: none;
+}
+
+/* staat er een eigen notitie, dan is dít de beschrijving en mag het blok
+   gewoon zichtbaar zijn — ook binnen het paneel van SOMtoday */
+.sce-sw-ownnote-on .sce-sw-textsection {
+  display: flex;
+}
+
+.sce-sw-detail--embedded .sce-sw-head,
+.sce-sw-detail--embedded .sce-sw-body {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* SOMtoday's paneel heeft soms zelf geen padding (het detail hangt dan in een
+   scrollvlak zonder kantlijn). Dan nemen wij die kantlijn over, anders loopt de
+   tekst tot tegen de rand van het paneel. */
+.sce-sw-detail--flush {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* onze eigen lade van rechts (alleen als SOMtoday geen paneel opent) */
+.sce-sw-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482900;
+  font-family: "Open Sans", system-ui, sans-serif;
+}
+
+.sce-sw-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-mask-normal, rgb(0 0 0 / 35%));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sce-sw-drawer--open .sce-sw-drawer-backdrop {
+  opacity: 1;
+}
+
+.sce-sw-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  overflow-y: auto;
+  background: var(--bg-elevated-none, #fff);
+  border-left: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgb(56 64 76 / 25%));
+  transform: translateX(100%);
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sce-sw-drawer--open .sce-sw-drawer-panel {
+  transform: none;
+}
+
+.sce-sw-drawer-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-sw-drawer-backdrop,
+  .sce-sw-drawer-panel {
+    transition: none;
+  }
+}
+
+.sce-sw-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+
+.sce-sw-headtext {
+  min-width: 0;
+}
+
+.sce-sw-title {
+  margin: 4px 0 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-2, 700 20px/1.4 "Open Sans", sans-serif);
+  overflow-wrap: anywhere;
+}
+
+/* de regel onder de titel in het paneel (vak · week · dag) */
+.sce-sw-sub {
+  margin: 2px 0 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+}
+
+/* type chip, like SOMtoday's hmy-pill */
+.sce-sw-type {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--border-primary-strong, #005eb8);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  font: var(--body-content-smallest-semi, 600 12px/1 "Open Sans", sans-serif);
+  white-space: nowrap;
+}
+
+.sce-sw-type[data-type="toets"] {
+  border-color: var(--border-warning-normal, #da6710);
+  background: var(--bg-warning-weakest, #ffefe3);
+  color: var(--fg-on-warning-weakest, #7d3702);
+}
+
+.sce-sw-type[data-type="toetsGroot"] {
+  border-color: var(--border-negative-normal, #d32f0d);
+  background: var(--bg-negative-weakest, #ffe8e3);
+  color: var(--fg-on-negative-weakest, #7b1d09);
+}
+
+.sce-sw-type[data-type="inleveropdracht"] {
+  border-color: var(--border-alternative-normal, #7a4ddb);
+  background: var(--bg-alternative-weakest, #f4efff);
+  color: var(--fg-on-alternative-weakest, #3d1d7a);
+}
+
+.sce-sw-iconbtn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-normal, 6px);
+  background: none;
+  color: var(--action-neutral-normal, #576275);
+  cursor: pointer;
+}
+
+.sce-sw-iconbtn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sce-sw-iconbtn:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-sw-iconbtn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+.sce-sw-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 20px 4px;
+  overflow: auto;
+}
+
+.sce-sw-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sce-sw-label {
+  margin: 0;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+}
+
+/* the full homework text / instructions */
+.sce-sw-text {
+  box-sizing: border-box;
+  max-height: 34vh;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sce-sw-empty {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  font-style: italic;
+}
+
+/* jouw overzichtsnotitie: die komt in de plaats van de lange beschrijving */
+.sce-sw-ownnote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-left: 3px solid var(--action-primary-normal, #0068cc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: color-mix(in srgb, var(--action-primary-normal, #0068cc) 7%, var(--bg-elevated-none, #fff));
+  animation: sce-sw-ownnote-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sce-sw-ownnote-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.sce-sw-ownnote-tag {
+  color: var(--action-primary-normal, #0068cc);
+  font: var(--body-content-smallest-semi, 600 11px/1.2 "Open Sans", sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sce-sw-ownnote-text {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 14px/1.45 "Open Sans", sans-serif);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* een rustige tekstknop ("toon de beschrijving van SOMtoday") */
+.sce-sw-linkbtn {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--action-primary-normal, #0068cc);
+  font: var(--body-content-smallest-semi, 600 12px/1.3 "Open Sans", sans-serif);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.sce-sw-linkbtn:hover {
+  color: var(--action-primary-strong, #004a94);
+}
+
+.sce-sw-linkbtn[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-sw-ownnote {
+    animation: none;
+  }
+}
+
+/* status row inside the sheet: vier knoppen in een rustig 2×2-rooster, ook
+   in het smalle paneel van SOMtoday */
+.sce-sw-statusrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sce-sw-deadline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sce-sw-deadline-input {
+  box-sizing: border-box;
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-sw-deadline-input:focus {
+  outline: none;
+  border-color: var(--border-primary-strong, #004a94);
+  box-shadow: 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-sw-statusbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  text-align: left;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-smallest-semi, 600 12px/1.4 "Open Sans", sans-serif);
+  cursor: pointer;
+}
+
+.sce-sw-statusbtn:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-sw-statusbtn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+.sce-sw-statusbtn[aria-pressed="true"] {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-sw-statusbtn[aria-pressed="true"] .sce-status-swatch svg {
+  display: block;
+}
+
+.sce-sw-statusbtn[aria-pressed="true"] .sce-status-swatch[data-status="rood"] { background: var(--sce-c-rood); }
+.sce-sw-statusbtn[aria-pressed="true"] .sce-status-swatch[data-status="oranje"] { background: var(--sce-c-oranje); }
+.sce-sw-statusbtn[aria-pressed="true"] .sce-status-swatch[data-status="geel"] { background: var(--sce-c-geel); }
+.sce-sw-statusbtn[aria-pressed="true"] .sce-status-swatch[data-status="groen"] { background: var(--sce-c-groen); }
+
+/* notes */
+.sce-sw-note {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  resize: vertical;
+}
+
+.sce-sw-note::placeholder {
+  color: var(--text-weakest, #a7b3be);
+}
+
+.sce-sw-note:hover {
+  border-color: var(--border-neutral-strongest, #576275);
+}
+
+.sce-sw-note:focus {
+  outline: none;
+  border-color: var(--border-primary-strong, #004a94);
+  box-shadow: 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-sw-saved {
+  margin: 0;
+  color: var(--fg-positive-normal, #3f8541);
+  font: var(--body-content-smallest-semi, 600 12px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-sw-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px 18px;
+}
+
+/* keep the buttons on one line on narrow screens */
+@media (max-width: 480px) {
+  .sce-sw-drawer-panel {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .sce-sw-foot {
+    flex-wrap: wrap;
+  }
+
+  .sce-sw-foot .sce-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+html.sce-sw-drawer-open,
+html.sce-sw-drawer-open body {
+  overflow: hidden;
+}
+
+/* ------------------------------------------- status mode affordance -- */
+
+/* the checkbox only appears on hover on wide screens; in status mode it is
+   the control you need, so keep it visible */
+html[data-sce-sw-mode="status"] sl-studiewijzer-item hmy-checkbox {
+  display: grid !important;
+}
+
+html[data-sce-sw-mode="status"] sl-studiewijzer-item {
+  cursor: pointer;
+}
+
+/* status mode: the whole bar hints that a colour can be picked */
+html[data-sce-sw-mode="status"] sl-studiewijzer-item:not([data-sce-status]) hmy-checkbox .checkmark {
+  border-style: dashed;
+  border-color: var(--border-neutral-strongest, #8b98a5);
+}
+
+/* ------------------------------- kleine teller bij week en dag ------ */
+
+/* "3/8" naast de kop: klein, in dezelfde grijstint als de sub-titel, en
+   groen zodra alles af is. Neemt geen ruimte in van de taken zelf. */
+.sce-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 30px;
+  height: 18px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 "Open Sans", sans-serif);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.sce-count[data-done="ja"] {
+  border-color: var(--border-positive-normal, #3f8541);
+  background: var(--bg-positive-weakest, #ebf9ec);
+  color: var(--fg-on-positive-weakest, #145716);
+}
+
+/* de kop van een week is een flexrij met "Weektaken" links en "Week 44"
+   rechts; de teller schuift daar tussen, zonder dat de rest verspringt */
+.header.sce-has-count {
+  justify-content: flex-start;
+}
+
+.header.sce-has-count > .sce-count {
+  margin-right: auto;
+}
+
+.sce-count--dag {
+  height: 16px;
+  min-width: 26px;
+  margin-left: 6px;
+  font-size: 10px;
+}
+
+/* ------------------------------------- toetsen vallen op ------------- */
+
+/* Zowel "toets" als "grote toets" krijgt een klein rood etiket, zodat je in
+   één oogopslag ziet waar je voor moet leren. De statuskleur van de rij
+   blijft gewoon staan; dit staat er los van. */
+.sce-test-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-negative-weakest, #ffe8e3);
+  color: var(--fg-on-negative-weakest, #7b1d09);
+  font: var(--body-content-smallest-semi, 600 10px/1 "Open Sans", sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+sl-studiewijzer-item.sce-test {
+  --sce-test-color: var(--action-negative-normal, #d32f0d);
+}
+
+sl-studiewijzer-item.sce-test .type {
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+sl-studiewijzer-item.sce-test .type svg {
+  fill: currentColor;
+}
+
+/* ------------------------------------- rooster: per-day "taken" buttons -- */
+
+/* Above every day the rooster shows sl-rooster-huiswerk-stack ("6/8 taken").
+   Those are homework too, so the day carries the colour of its most urgent
+   task. The card keeps SOMtoday's own geometry; only the surface changes. */
+
+sl-rooster-huiswerk-stack.sce-stack-status .card.dagitems,
+sl-rooster-huiswerk-stack[data-sce-day] .card.dagitems {
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-left: 4px solid var(--sce-stack-color, #d0d6dc) !important;
+  border-top-left-radius: var(--border-radius-normal, 6px);
+  border-bottom-left-radius: var(--border-radius-normal, 6px);
+  background-color: var(--sce-stack-bg, #fff) !important;
+}
+
+sl-rooster-huiswerk-stack.sce-stack-status .content .text,
+sl-rooster-huiswerk-stack.sce-stack-status .content .text .taken-postfix,
+sl-rooster-huiswerk-stack[data-sce-day] .content .text,
+sl-rooster-huiswerk-stack[data-sce-day] .content .text .taken-postfix {
+  color: var(--text-strong, #181c20);
+  font-weight: 600;
+}
+
+sl-rooster-huiswerk-stack.sce-stack-rood,
+sl-rooster-huiswerk-stack[data-sce-day="rood"] { --sce-stack-color: var(--action-negative-normal, #d32f0d); --sce-stack-bg: var(--bg-negative-weakest, #ffe8e3); }
+sl-rooster-huiswerk-stack.sce-stack-oranje,
+sl-rooster-huiswerk-stack[data-sce-day="oranje"] { --sce-stack-color: var(--action-warning-normal, #da6710); --sce-stack-bg: var(--bg-warning-weak, #fddbc0); }
+sl-rooster-huiswerk-stack.sce-stack-geel,
+sl-rooster-huiswerk-stack[data-sce-day="geel"] { --sce-stack-color: var(--action-accent-normal, #e69b22); --sce-stack-bg: var(--bg-accent-weak, #fee7c1); }
+sl-rooster-huiswerk-stack.sce-stack-groen,
+sl-rooster-huiswerk-stack[data-sce-day="groen"] { --sce-stack-color: var(--action-positive-normal, #3f8541); --sce-stack-bg: var(--bg-positive-weakest, #ebf9ec); }
+
+.sce-stack-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--action-neutral-normal, #576275);
+  vertical-align: middle;
+}
+
+.sce-stack-dot[data-status="rood"] { background: var(--action-negative-normal, #d32f0d); }
+.sce-stack-dot[data-status="oranje"] { background: var(--action-warning-normal, #da6710); }
+.sce-stack-dot[data-status="geel"] { background: var(--action-accent-normal, #e69b22); }
+.sce-stack-dot[data-status="groen"] { background: var(--action-positive-normal, #3f8541); }
+
+/* ------------------------------- rooster: de "Taken"-lijst per dag -- */
+
+/* Klap je de balk van een dag open, dan staat daar hetzelfde huiswerk als in
+   de studiewijzer. De rij krijgt dezelfde tint en hetzelfde bolletje; de
+   checkboxen gaan weg, want daar is geen ruimte voor — maar alleen op het
+   rooster, de studiewijzer zelf houdt ze. */
+html[data-sce-sw-hide-cb="1"] sl-rooster-huiswerk-maatregel-detail hmy-checkbox,
+html[data-sce-sw-hide-cb="1"] sl-rooster-huiswerk-dropdown-items hmy-checkbox {
+  display: none !important;
+}
+
+/* de lijst is smaller dan de studiewijzer: het bolletje dichter op het vak */
+sl-rooster-huiswerk-maatregel-detail sl-studiewijzer-item .sce-status-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+}
+
+/* SOMtoday zet de linkerkant van zo'n rij al als streep; die streep is nu
+   van ons (de kleurregels hierboven zetten hem al op de statuskleur) */
+sl-rooster-huiswerk-maatregel-detail sl-studiewijzer-item.sce-status {
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+}
+
+/* ------------------------------------------------------------ studie -- */
+
+.sce-sw-studyrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sce-sw-studyrow .sce-btn {
+  flex: 0 1 auto;
+}
+
+.sce-sw-studyhint {
+  margin: 8px 0 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 12px/1.45 "Open Sans", sans-serif);
+}
+
+.sce-sw-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-weakest, #f3f5f6);
+}
+
+.sce-sw-planmodes {
+  display: flex;
+  gap: 6px;
+}
+
+.sce-sw-modebtn {
+  flex: 1 1 0;
+  padding: 7px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-semi, 600 12px/1.3 "Open Sans", sans-serif);
+  cursor: pointer;
+}
+
+.sce-sw-modebtn[aria-checked="true"] {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  box-shadow: inset 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-sw-modebtn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+.sce-sw-planslot,
+.sce-sw-planweek {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sce-choice--days .sce-choice-btn,
+.sce-choice--nums .sce-choice-btn {
+  min-width: 44px;
+}
+
+/* de weken waarin je kunt plannen: 44 · 45 · 46 · 47 */
+.sce-choice--weeks .sce-choice-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sce-choice-btn--week .sce-choice-main {
+  font-variant-numeric: tabular-nums;
+}
+
+.sce-choice-btn--week[aria-checked="true"] .sce-choice-time {
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-sw-planhint {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 12px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-choice--slots .sce-choice-btn {
+  min-width: 40px;
+}
+
+.sce-sw-moments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-sw-moment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+}
+
+.sce-sw-moment-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+  font: var(--body-content-small-regular, 400 13px/1.35 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-sw-moment-main input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--sce-c-groen);
+  cursor: pointer;
+}
+
+.sce-sw-moment--done .sce-sw-moment-label {
+  text-decoration: line-through;
+  color: var(--text-weak, #576275);
+}
+
+.sce-sw-moment-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-max, 50px);
+  background: none;
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+}
+
+.sce-sw-moment-del svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.sce-sw-moment-del:hover {
+  background: var(--bg-negative-weakest, #ffe8e3);
+  color: var(--sce-c-rood);
+}
+
+/* notities staan onderaan, zoals gevraagd */
+.sce-sw-notes {
+  padding-bottom: 4px;
+}
+
+/* de overzichtsnotitie: jouw samenvatting van de taak */
+.sce-sw-overview .sce-sw-note {
+  min-height: 74px;
+}
+
+.sce-sw-overview-hint {
+  margin: 0 0 8px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 12px/1.45 "Open Sans", sans-serif);
+}
+
+.sce-sw-overview .sce-sw-saved {
+  margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------------
+   Subtaken (kolom in het paneel van een taak, sinds 5.4)
+
+   Een rij per stapje: een vinkje, de tekst en een klein kruisje om hem weg
+   te halen. De knop "Voeg subtaak toe" staat eronder — zoals je een lijstje
+   schrijft. Alles in de tokens van SOMtoday, dus ook in donkere modus.
+   --------------------------------------------------------------------- */
+
+.sce-sw-section.sce-sw-subtasks {
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-weak, #e5e8eb);
+}
+
+.sce-sw-subtask-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sce-sw-subtask-count {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small, 400 12px/1.4 'Open Sans', sans-serif);
+}
+
+.sce-sw-subtask-count:empty {
+  display: none;
+}
+
+.sce-sw-subtask-hint {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small, 400 12px/1.4 'Open Sans', sans-serif);
+}
+
+.sce-sw-subtask-hint[data-full='1'] {
+  color: var(--text-moderate, #374048);
+}
+
+.sce-sw-subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-sw-subtask-list:empty {
+  display: none;
+}
+
+.sce-sw-subtask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-weak, #c9d2d9);
+  border-radius: 8px;
+  background: var(--bg-neutral-weakest, #e8edf1);
+  color: var(--text-normal, #1f2a33);
+}
+
+.sce-sw-subtask-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* het echte vinkje blijft in de pagina staan (voor toetsenbord en
+   schermlezers), maar onzichtbaar — wij tekenen het vakje */
+.sce-sw-subtask-check {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sce-sw-subtask-box {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-normal, #b6bfc7);
+  border-radius: 5px;
+  background: var(--bg-neutral-none, #fff);
+  color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sce-sw-subtask-box svg {
+  width: 12px;
+  height: 12px;
+}
+
+.sce-sw-subtask-check:checked + .sce-sw-subtask-box {
+  border-color: var(--bg-primary-normal, #005eb8);
+  background: var(--bg-primary-normal, #005eb8);
+  color: var(--fg-neutral-none, #fff);
+}
+
+.sce-sw-subtask-check:focus-visible + .sce-sw-subtask-box {
+  outline: 2px solid var(--bg-primary-normal, #005eb8);
+  outline-offset: 2px;
+}
+
+.sce-sw-subtask-text {
+  min-width: 0;
+  /* Laat de tekst de door JS/thema ingestelde kaartkleur erven. Een SOMtoday-
+     --text-normal-token kan op een donkere kaart onterecht zwart zijn. */
+  color: inherit;
+  font: var(--body-content-small, 400 13px/1.35 'Open Sans', sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.sce-sw-subtask.is-done .sce-sw-subtask-text {
+  color: var(--text-weak, #576275);
+  text-decoration: line-through;
+}
+
+.sce-sw-subtask-x {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+}
+
+.sce-sw-subtask-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+.sce-sw-subtask-x:hover,
+.sce-sw-subtask-x:focus-visible {
+  background: var(--bg-negative-weakest, #ffefec);
+  color: var(--fg-negative-normal, #b3261e);
+}
+
+/* de knop onder de lijst — een streepjeslijn, zodat je ziet dat er nog een
+   stapje bij kan */
+.sce-sw-subtask-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed var(--border-normal, #b6bfc7);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary-normal, #005eb8);
+  font: var(--body-content-small-semi, 600 13px/1.3 'Open Sans', sans-serif);
+  cursor: pointer;
+  text-align: left;
+}
+
+.sce-sw-subtask-add:hover,
+.sce-sw-subtask-add:focus-visible {
+  border-color: var(--bg-primary-normal, #005eb8);
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+.sce-sw-subtask-add[hidden] {
+  display: none;
+}
+
+.sce-sw-subtask-plus {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--bg-neutral-none, #fff);
+  font-size: 0;
+  position: relative;
+}
+
+.sce-sw-subtask-plus::before,
+.sce-sw-subtask-plus::after {
+  content: '';
+  position: absolute;
+  background: var(--bg-neutral-none, #fff);
+  border-radius: 1px;
+}
+
+.sce-sw-subtask-plus::before {
+  width: 9px;
+  height: 2px;
+}
+
+.sce-sw-subtask-plus::after {
+  width: 2px;
+  height: 9px;
+}
+
+.sce-sw-subtask-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* de knop "Toevoegen" ziet eruit als een knop, ook als hij nog uit staat */
+.sce-sw-subtask-form .sce-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sce-sw-subtask-form[hidden] {
+  display: none;
+}
+
+.sce-sw-subtask-input {
+  flex: 1 1 140px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--border-normal, #b6bfc7);
+  border-radius: 8px;
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-normal, #1f2a33);
+  font: var(--body-content-small, 400 13px/1.4 'Open Sans', sans-serif);
+}
+
+.sce-sw-subtask-input:focus {
+  outline: 2px solid var(--bg-primary-normal, #005eb8);
+  outline-offset: 1px;
+}
+
+.sce-sw-subtask-form .sce-btn--small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.sce-sw-subtask-cancel {
+  border: 0;
+  background: transparent;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small, 400 12px/1.4 'Open Sans', sans-serif);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+/* Donkerthema: subtaken leesbaar houden op donkere achtergrond */
+html[data-sce-night="1"] .sce-sw-subtask,
+html[data-sce-dark="1"] .sce-sw-subtask,
+html[data-sce-schema="dark"] .sce-sw-subtask {
+  border-color: var(--border-weak, #454f59);
+  background: var(--bg-neutral-weakest, #2a3137);
+  color: #e2e6e9;
+}
+
+html[data-sce-night="1"] .sce-sw-subtask-box,
+html[data-sce-dark="1"] .sce-sw-subtask-box,
+html[data-sce-schema="dark"] .sce-sw-subtask-box {
+  border-color: var(--border-normal, #6d7984);
+  background: var(--bg-neutral-none, #1d242a);
+}
+
+html[data-sce-night="1"] .sce-sw-subtask-check:checked + .sce-sw-subtask-box,
+html[data-sce-dark="1"] .sce-sw-subtask-check:checked + .sce-sw-subtask-box,
+html[data-sce-schema="dark"] .sce-sw-subtask-check:checked + .sce-sw-subtask-box {
+  border-color: var(--bg-primary-normal, #0068cc);
+  background: var(--bg-primary-normal, #0068cc);
+  color: var(--fg-neutral-none, #ffffff);
+}
+
+html[data-sce-night="1"] .sce-sw-subtask.is-done .sce-sw-subtask-text,
+html[data-sce-dark="1"] .sce-sw-subtask.is-done .sce-sw-subtask-text,
+html[data-sce-schema="dark"] .sce-sw-subtask.is-done .sce-sw-subtask-text {
+  color: #a7b3be;
+}
+
+html[data-sce-night="1"] .sce-sw-subtask-x,
+html[data-sce-dark="1"] .sce-sw-subtask-x,
+html[data-sce-schema="dark"] .sce-sw-subtask-x {
+  color: var(--text-weak, #a7b3be);
+}
+
+/* Het invoerveld gebruikt dezelfde contrasttokens als de rest van het detail;
+   zonder deze regel bleef een donkere invoer soms zwarte tekst op donkergrijs. */
+html[data-sce-night="1"] .sce-sw-subtask-input,
+html[data-sce-dark="1"] .sce-sw-subtask-input,
+html[data-sce-schema="dark"] .sce-sw-subtask-input {
+  background: var(--bg-neutral-none, #1d242a);
+  color: var(--text-strong, #eef3f7);
+  border-color: var(--border-normal, #6d7984);
+  color-scheme: dark;
+}
+
+html[data-sce-night="1"] .sce-sw-subtask-input::placeholder,
+html[data-sce-dark="1"] .sce-sw-subtask-input::placeholder,
+html[data-sce-schema="dark"] .sce-sw-subtask-input::placeholder {
+  color: var(--text-weak, #a7b3be);
+  opacity: 1;
+}
+
+/* Contrast fallback: inherit the row's explicit foreground instead of using
+   SOMtoday's --text-normal, which can resolve to black in its dark schema. */
+html[data-sce-night="1"] .sce-sw-subtask,html[data-sce-dark="1"] .sce-sw-subtask,html[data-sce-schema="dark"] .sce-sw-subtask,html.dark .sce-sw-subtask,html.night .sce-sw-subtask{background:#2a3137!important;color:#e2e6e9!important;border-color:#454f59!important}
+html[data-sce-night="1"] .sce-sw-subtask-text,html[data-sce-dark="1"] .sce-sw-subtask-text,html[data-sce-schema="dark"] .sce-sw-subtask-text,html.dark .sce-sw-subtask-text,html.night .sce-sw-subtask-text{color:inherit!important}
+html[data-sce-night="1"] .sce-sw-subtask.is-done .sce-sw-subtask-text,html[data-sce-dark="1"] .sce-sw-subtask.is-done .sce-sw-subtask-text,html[data-sce-schema="dark"] .sce-sw-subtask.is-done .sce-sw-subtask-text,html.dark .sce-sw-subtask.is-done .sce-sw-subtask-text,html.night .sce-sw-subtask.is-done .sce-sw-subtask-text{color:#a7b3be!important}
+html.dark .sce-sw-subtask-box,html.night .sce-sw-subtask-box{background:#1d242a!important;border-color:#6d7984!important}
+html.dark .sce-sw-subtask-check:checked + .sce-sw-subtask-box,html.night .sce-sw-subtask-check:checked + .sce-sw-subtask-box{background:#0068cc!important;border-color:#0068cc!important;color:#fff!important}

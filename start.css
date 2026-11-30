@@ -1,0 +1,1647 @@
+/* Som++ — startpagina
+ * Tegels verplaatsen, tegels toevoegen en aftellen tot het einde van het
+ * lesuur. Alle kleuren, radii en schaduwen komen uit de SOMtoday-tokens,
+ * dus licht/donker volgt de pagina vanzelf.
+ */
+
+/* ------------------------------------------------------------- de pen -- */
+
+/* het pennetje hangt in de lege ruimte boven de tegels: geen reflow */
+.sce-start-widgets {
+  position: relative;
+}
+
+/* De balk staat in de rij van SOMtoday's eigen knop "Studiemateriaal" (de
+   groet links, die knop rechts) en schuift met `margin-left: auto` tegen die
+   knop aan — dus overal direct links van "Studiemateriaal", op dezelfde
+   hoogte. Hij duwt niets op: de rij houdt zijn hoogte en de tegels blijven
+   precies staan waar SOMtoday ze neerzet. */
+.sce-start-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  align-self: flex-start;
+  gap: 4px;
+  margin-left: auto;
+  /* Los van de knop van SOMtoday ernaast: zonder deze kier plakten de twee
+     knoppen met hun rand tegen elkaar en leek het één blok. */
+  margin-right: 10px;
+  z-index: 3;
+}
+
+/* het pennetje staat bovenaan (op één lijn met "Studiemateriaal"), de
+   hint eronder; buiten de bewerkmodus is er geen hint en is de balk 40px */
+.sce-start-pen {
+  order: 1;
+}
+
+.sce-start-hint {
+  order: 2;
+  max-width: 240px;
+  white-space: normal;
+  text-align: right;
+}
+
+/* geen "Studiemateriaal"-knop op deze pagina (andere school of versie):
+   dan hangt de balk boven de tegels, zoals eerst */
+.sce-start-widgets > .sce-start-bar {
+  position: absolute;
+  top: -46px;
+  right: 0;
+  height: 40px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sce-start-widgets > .sce-start-bar .sce-start-hint {
+  order: 0;
+  max-width: none;
+  white-space: nowrap;
+}
+
+/* Dezelfde knop als "Bewerken aan" in de werkbalk van het rooster: 40px hoog,
+   radius 6, icoon + tekst, en in de bewerkmodus de ingedrukte blauwe stand. */
+.sce-start-pen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-normal-semi, 600 14px/1.2 "Open Sans", sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sce-start-pen svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+}
+
+/* het streepje door het potlood is uitgesneden met de achtergrondkleur van
+   de knop, net als bij de bewerkknop van het rooster */
+.sce-start-pen svg .sce-pen-cut {
+  fill: none;
+  stroke: var(--bg-elevated-none, #fff);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.sce-start-pen svg .sce-pen-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sce-start-pen.is-active svg .sce-pen-cut,
+.sce-start-pen[aria-pressed="true"] svg .sce-pen-cut {
+  stroke: var(--bg-primary-weakest, #eaf4ff);
+}
+
+.sce-start-pen:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  border-color: var(--border-neutral-strongest, #576275);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-start-pen:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+/* aan het aanpassen: dezelfde ingedrukte stand als "Bewerken aan" */
+.sce-start-pen.is-active,
+.sce-start-pen[aria-pressed="true"] {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-strong, #004a94);
+  color: var(--fg-on-primary-weakest, #00305e);
+  box-shadow: inset 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-start-pen.is-active:hover,
+.sce-start-pen[aria-pressed="true"]:hover {
+  background: var(--bg-primary-weak, #cfe4fb);
+}
+
+/* De hint hoort bij de bewerkmodus: buiten de bewerkmodus neemt hij geen
+   ruimte in (anders duwt hij de knop van "Studiemateriaal" af). */
+.sce-start-hint {
+  display: none;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1.4 "Open Sans", sans-serif);
+}
+
+html.sce-start-edit .sce-start-hint {
+  display: block;
+}
+
+/* ---------------------------------------------------------- de tegels -- */
+
+.sce-tile[hidden],
+[data-sce-tile][hidden] {
+  display: none !important;
+}
+
+/* elke eigen tegel (aftellen, leertimer) ziet er precies zo uit als een
+   native widget: dezelfde radius, rand en padding */
+.sce-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--bg-elevated-none, #fff);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 12px);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.sce-tile:hover {
+  background-color: var(--bg-elevated-weak, #eaedf0);
+  border-color: var(--border-neutral-strong, #a9b3bd);
+}
+
+.sce-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sce-tile-title {
+  margin: 0;
+  /* precies zoals de kop van een native tegel (24px/1.15, --text-moderate) */
+  color: var(--text-moderate, #374048);
+  font: 700 24px/1.15 "Open Sans", sans-serif;
+}
+
+.sce-tile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action-primary-normal, #0068cc);
+  font: 600 14px/1.4 "Open Sans", sans-serif;
+  cursor: pointer;
+}
+
+.sce-tile-link:hover {
+  color: var(--action-primary-strong, #004a94);
+  text-decoration: underline;
+}
+
+.sce-tile-link svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.sce-cd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--border-radius-normal, 6px);
+  background-color: var(--bg-elevated-weakest, #f3f5f6);
+}
+
+.sce-cd-time {
+  color: var(--text-strong, #181c20);
+  font: 700 24px/1.15 "Open Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sce-cd-sub {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-semi, 600 12px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-cd-bar {
+  height: 4px;
+  margin-top: 2px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-weak, #e3e7eb);
+  overflow: hidden;
+}
+
+.sce-cd-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--action-primary-normal, #0068cc);
+  transition: width 0.4s linear;
+}
+
+/* --------------------------------------------------------- bewerken ---- */
+
+/* pas ruimte maken als de lade er echt is: anders springt het raster zodra je
+   op het pennetje klikt (en klopt de plek onder je muis niet meer) */
+html.sce-start-tray main.container {
+  transform: translateX(-150px);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 1180px) {
+  html.sce-start-tray main.container {
+    transform: translateX(-110px);
+  }
+}
+
+@media (max-width: 900px) {
+  html.sce-start-tray main.container {
+    transform: none;
+    opacity: 0.55;
+  }
+}
+
+html.sce-start-edit [data-sce-tile] {
+  position: relative;
+}
+
+.sce-tile--editable {
+  cursor: grab;
+  outline: 2px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sce-tile--editable:hover {
+  outline-color: var(--border-primary-strong, #004a94);
+}
+
+.sce-tile--editable:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+}
+
+.sce-tile--lifted {
+  cursor: grabbing;
+}
+
+.sce-tile--source {
+  opacity: 0.35;
+}
+
+.sce-tile-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-elevated-none, #fff);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.25));
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.sce-tile--editable:hover .sce-tile-tools,
+.sce-tile-tools:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+.sce-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-max, 50px);
+  background: none;
+  color: var(--text-moderate, #374048);
+  cursor: pointer;
+}
+
+.sce-tool svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.sce-tool:hover {
+  background: var(--bg-elevated-weak, #eaedf0);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-tool--danger:hover {
+  background: var(--bg-negative-weakest, #ffe8e3);
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+html.sce-start-edit [data-sce-tile] .header-link,
+html.sce-start-edit [data-sce-tile] a,
+html.sce-start-edit [data-sce-tile] .sce-tile-link,
+html.sce-start-edit [data-sce-tile] .sce-cd-body {
+  pointer-events: none;
+}
+
+/* in bewerkmodus staan de knoppen van de tegel in de weg: weg ermee */
+html.sce-start-edit [data-sce-tile] .header-link,
+html.sce-start-edit [data-sce-tile] .sce-tile-link {
+  visibility: hidden;
+}
+
+.sce-drag-ghost {
+  position: fixed;
+  z-index: 90;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: none;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.96;
+  box-shadow: var(--shadow-raised-max, 0 12px 28px rgba(56, 64, 76, 0.28)),
+    0 2px 6px rgba(56, 64, 76, 0.18);
+  border-radius: var(--border-radius-large, 12px);
+  transform: rotate(-1.2deg) scale(1.03);
+  transform-origin: 50% 40%;
+  will-change: left, top;
+  animation: sce-ghost-lift 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* de tegel komt los van de pagina: hij groeit een beetje en zweeft boven
+   de rest, zodat je ziet dat je hem in de lucht hebt */
+@keyframes sce-ghost-lift {
+  from {
+    opacity: 0.4;
+    transform: rotate(-0.2deg) scale(0.9);
+  }
+  to {
+    opacity: 0.96;
+    transform: rotate(-1.2deg) scale(1.03);
+  }
+}
+
+/* de bron blijft als een lichte, gestippelde plek achter */
+.sce-tile--source {
+  background-color: transparent !important;
+  border-style: dashed !important;
+  border-color: var(--border-neutral-strong, #a9b3bd) !important;
+  box-shadow: none;
+}
+
+.sce-tile--source,
+.sce-tile--source * {
+  transition: none !important;
+}
+
+.sce-tile--source > * {
+  opacity: 0.32;
+}
+
+.sce-tile--lifted {
+  cursor: grabbing;
+}
+
+/* het gat waar de tegel straks valt */
+.sce-drop-marker {
+  box-sizing: border-box;
+  border: 2px dashed var(--action-primary-normal, #0068cc);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-primary-weakest, #eaf3fc);
+  pointer-events: none;
+  animation: sce-marker-in 0.14s ease-out both;
+}
+
+@keyframes sce-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* tijdens het slepen: geen tekstselectie, overal de grijphand */
+html.sce-start-dragging,
+html.sce-start-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+html.sce-start-dragging [data-sce-tile]:hover {
+  background-color: var(--bg-elevated-none, #fff);
+  border-color: var(--thinnest-solid-neutral-normal, #d0d6dc);
+}
+
+html.sce-start-edit [data-sce-tile] {
+  touch-action: none;
+}
+
+/* ----------------------------------------------------------- de lade --- */
+
+.sce-tray {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 340px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--bg-elevated-none, #fff);
+  border-left: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgba(56, 64, 76, 0.35));
+  overflow-y: auto;
+  transform: translateX(100%);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.24s ease;
+}
+
+.sce-tray--open {
+  transform: none;
+  opacity: 1;
+}
+
+.sce-tray-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sce-tray-title {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-2, 700 20px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-tray-hint,
+.sce-tray-foot {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12px/1.5 "Open Sans", sans-serif);
+}
+
+.sce-tray-foot {
+  margin-top: auto;
+  opacity: 0.8;
+}
+
+.sce-tray-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Een rij in de lade: bovenaan een echte, kleine afbeelding van de tegel
+   zelf, daaronder de naam en de plus. Zo zie je meteen wat je plaatst. */
+.sce-tray-tile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "face face"
+    "text add";
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-weakest, #f3f5f6);
+  cursor: grab;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+/* het venster waarin de tegel verkleind staat */
+.sce-tray-face {
+  grid-area: face;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-none, #fff);
+  border: var(--thinnest-solid-neutral-weakest, 1px solid #e4e7ea);
+  pointer-events: none;
+  /* geen eigen hoogte: die zet het script op basis van de tegel */
+}
+
+.sce-tray-preview {
+  display: block;
+  width: 100%;
+}
+
+.sce-tray-preview-inner {
+  display: block;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.sce-tray-preview-tile {
+  margin: 0 !important;
+  box-shadow: none !important;
+  height: auto;
+}
+
+.sce-tray-tile:hover,
+.sce-tray-tile:focus-visible {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-strong, #004a94);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.25));
+  outline: none;
+}
+
+.sce-tray-tile--placed {
+  cursor: default;
+}
+
+/* al geplaatst: het plaatje blijft zichtbaar, maar dof — met een vinkje
+   in plaats van de plus */
+.sce-tray-tile--placed .sce-tray-preview,
+.sce-tray-tile--placed .sce-tray-name {
+  opacity: 0.55;
+}
+
+.sce-tray-tile--placed:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--bg-elevated-weakest, #f3f5f6);
+  border-color: var(--border-neutral-normal, #d0d6dc);
+}
+
+.sce-tray-tile--placed .sce-tray-add {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-weak, #576275);
+  width: auto;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: var(--border-radius-max, 50px);
+  font-size: 12px;
+}
+
+.sce-tray-tile--unavailable {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sce-tray-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sce-tray-add {
+  grid-area: add;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  font: var(--body-content-normal-semi, 600 15px/1 "Open Sans", sans-serif);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sce-tray-tile:hover .sce-tray-add {
+  background: var(--action-primary-normal, #0068cc);
+  color: var(--fg-on-primary-strongest, #fff);
+}
+
+.sce-tray-name {
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 13px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-tray-note {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.35 "Open Sans", sans-serif);
+}
+
+/* --------------------------------------------------- groot scherm ------ */
+
+.sce-cd-full {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: var(--bg-mask-normal, rgba(0, 0, 0, 0.5));
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sce-cd-full--open {
+  opacity: 1;
+}
+
+.sce-cd-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(1100px, 92vw);
+  padding: 48px 40px;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--bg-elevated-none, #fff);
+  border-radius: var(--border-radius-large, 12px);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgba(56, 64, 76, 0.35));
+  transform: scale(0.94);
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
+}
+
+.sce-cd-full--open .sce-cd-inner {
+  transform: none;
+  opacity: 1;
+}
+
+.sce-cd-full-time {
+  color: var(--text-strong, #181c20);
+  font: 700 clamp(64px, 17vw, 200px) / 0.95 "Open Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.sce-cd-full[data-kind="done"] .sce-cd-full-time {
+  color: var(--action-positive-normal, #3f8541);
+}
+
+.sce-cd-full-label {
+  color: var(--text-moderate, #374048);
+  font: var(--heading-1, 700 26px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-cd-full-bar {
+  width: min(680px, 80%);
+  height: 10px;
+  margin-top: 10px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-weak, #e3e7eb);
+  overflow: hidden;
+}
+
+.sce-cd-full-bar .sce-cd-fill {
+  background: var(--action-primary-normal, #0068cc);
+  transition: width 0.5s linear;
+}
+
+.sce-cd-full[data-kind="done"] .sce-cd-fill {
+  background: var(--action-positive-normal, #3f8541);
+}
+
+.sce-cd-hint {
+  margin: 8px 0 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-cd-full .sce-cd-close {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-moderate, #374048);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sce-cd-close svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.sce-cd-close:hover {
+  background: var(--bg-elevated-weak, #eaedf0);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-cd-close:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+/* op een smal scherm past de hint niet naast de twee knoppen: dan alleen het
+   potlood (de hint staat al in de titel van de knop) */
+@media (max-width: 820px) {
+  .sce-start-bar .sce-start-hint {
+    display: none !important;
+  }
+}
+
+/* En nog smaller: dan is er in de kop geen ruimte meer voor onze knop náást
+   de knop van SOMtoday. De balk krimpt mee, de knop wordt een icoon en de
+   kop mag een tweede regel gebruiken — zo steekt er niets meer buiten beeld. */
+@media (max-width: 760px) {
+  .welkom-section {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .sce-start-bar {
+    flex: 0 0 auto;
+    margin-left: auto;
+    margin-right: 8px;
+  }
+
+  .sce-start-pen {
+    padding: 0 10px;
+  }
+
+  .sce-start-pen-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-tray,
+  .sce-cd-full,
+  .sce-cd-inner,
+  .sce-start-pen,
+  html.sce-start-edit main.container {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ---------------------------------------------- cijfertegels ------- */
+
+/* Het grote gemiddelde en het kleine grafiekje. Zelfde kaart als de andere
+   tegels; alleen de inhoud is anders. */
+.sce-avg-num {
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.sce-avg-num[data-tone="goed"] { color: var(--ruimvoldoende-cijfer-color, #2f7d32); }
+.sce-avg-num[data-tone="voldoende"] { color: var(--action-warning-normal, #da6710); }
+.sce-avg-num[data-tone="onvoldoende"] { color: var(--onvoldoende-color, #d32f0d); }
+.sce-avg-num[data-tone="leeg"] { color: var(--text-weak, #576275); }
+
+.sce-mini {
+  gap: 4px;
+}
+
+.sce-mini-chart {
+  display: block;
+  width: 100%;
+  height: 90px;
+  overflow: visible;
+}
+
+.sce-mini-grid {
+  stroke: var(--border-neutral-weak, #e2e6e9);
+  stroke-width: 1;
+}
+
+.sce-mini-line-pass {
+  stroke: var(--onvoldoende-color, #d32f0d);
+  stroke-dasharray: 3 4;
+  opacity: 0.45;
+}
+
+.sce-mini-path {
+  fill: none;
+  stroke: var(--action-primary-normal, #0068cc);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ------------------------------------------------- snelkoppelingen ----- */
+
+/* Een eigen tegel met links, in de maat van de andere tegels. Elke
+   snelkoppeling is een gekleurd kaartje: de kleur stel je zelf in, of hij
+   komt automatisch van de favicon (dan gloeit het icoon zachtjes door de
+   kleur heen). */
+.sce-tile--links {
+  gap: 14px;
+  cursor: default;
+}
+
+html.sce-start-edit .sce-link {
+  pointer-events: none;
+}
+
+.sce-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  /* de kaartjes kijken naar de breedte van het raster, niet naar die van de
+     pagina: een brede tegel en een smalle tegel vragen een andere kaart */
+  container-type: inline-size;
+  container-name: sce-links;
+}
+
+.sce-link {
+  --sce-link-tint: var(--action-primary-normal, #0068cc);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  grid-column: span 2;
+  padding: 10px 12px 10px 10px;
+  border: 0;
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--sce-link-tint);
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 1px 2px rgba(16, 28, 44, 0.18);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+/* de favicon als zachte gloed: zo komt de kleur echt van het icoon */
+.sce-link[data-auto-color="1"]::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background-image: var(--sce-link-icon, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 55% auto;
+  filter: blur(18px) saturate(1.7);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.sce-link[data-span="1"] {
+  grid-column: span 1;
+}
+
+.sce-link[data-span="3"] {
+  grid-column: span 3;
+}
+
+.sce-link[data-span="4"] {
+  grid-column: span 4;
+}
+
+.sce-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(16, 28, 44, 0.6);
+  filter: saturate(1.08) brightness(1.03);
+}
+
+.sce-link:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 2px;
+}
+
+.sce-link-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+}
+
+.sce-link-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.sce-link-letter {
+  font: 700 13px/1 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-link-tint, #0068cc);
+}
+
+.sce-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sce-link-name {
+  font: 600 13.5px/1.25 "Open Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sce-link-host {
+  font: 400 11.5px/1.2 "Open Sans", system-ui, sans-serif;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Een kwart-kaartje is maar zo breed als één kolom: daar zet het icoon zich
+   boven de naam, anders bleef er van de naam niets over dan één letter. */
+@container sce-links (max-width: 680px) {
+  .sce-link[data-span="1"] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .sce-link[data-span="1"] .sce-link-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .sce-link[data-span="1"] .sce-link-icon img {
+    width: 17px;
+    height: 17px;
+  }
+
+  .sce-link[data-span="1"] .sce-link-name {
+    font-size: 12.5px;
+  }
+
+  /* de host is dan te veel van het goede; de naam zegt genoeg */
+  .sce-link[data-span="1"] .sce-link-host {
+    display: none;
+  }
+}
+
+/* nog geen enkele snelkoppeling: één nette lege plek met een knop */
+.sce-links-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-neutral-strong, #a9b3bd);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-weak, #576275);
+  font: 400 13px/1.4 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-links-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--border-radius-normal, 8px);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--action-primary-normal, #0068cc);
+  font: 600 13px/1 "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sce-links-add svg,
+.sce-lm-add svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.sce-links-add:hover {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--bg-info-weakest, #eaf2fc);
+}
+
+/* ------------------------------------------------- het instelvenster --- */
+
+.sce-lm {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-family: "Open Sans", system-ui, sans-serif;
+  color: var(--text-strong, #181c20);
+}
+
+.sce-lm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 24, 34, 0.42);
+}
+
+.sce-lm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: min(88vh, 760px);
+  border-radius: var(--border-radius-large, 12px);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: 0 26px 60px -18px rgba(16, 28, 44, 0.55);
+  overflow: hidden;
+  animation: sce-lm-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sce-lm-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.sce-lm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-neutral-weak, #e2e6e9);
+}
+
+.sce-lm-titles {
+  min-width: 0;
+}
+
+.sce-lm-title {
+  margin: 0;
+  font: 700 20px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--text-strong, #181c20);
+}
+
+.sce-lm-sub {
+  margin: 5px 0 0;
+  max-width: 62ch;
+  font: 400 13px/1.45 "Open Sans", system-ui, sans-serif;
+  color: var(--text-weak, #576275);
+}
+
+.sce-lm-x {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+}
+
+.sce-lm-x svg,
+.sce-lm-del svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sce-lm-x:hover {
+  background: var(--bg-neutral-weak, #eaedf0);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-lm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px;
+  overflow-y: auto;
+}
+
+.sce-lm-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 0.95fr) auto auto 36px;
+  grid-template-areas: "face name url icon color span del";
+  align-items: end;
+  gap: 8px 10px;
+  padding: 10px;
+  border: 1px solid var(--border-neutral-weak, #e2e6e9);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-neutral-weakest, #f7f9fa);
+}
+
+.sce-lm-face { grid-area: face; }
+.sce-lm-field--name { grid-area: name; }
+.sce-lm-field--url { grid-area: url; }
+.sce-lm-field--icon { grid-area: icon; }
+.sce-lm-field--color { grid-area: color; }
+.sce-lm-field--span { grid-area: span; }
+.sce-lm-del { grid-area: del; }
+
+@media screen and (max-width: 1040px) {
+  .sce-lm-row {
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) auto auto 36px;
+    grid-template-areas:
+      "face name url url url del"
+      "face icon color span span del";
+  }
+}
+
+@media screen and (max-width: 680px) {
+  .sce-lm-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "face name del"
+      "face url url"
+      "face icon icon"
+      "face color span";
+    align-items: start;
+  }
+
+  .sce-lm-face {
+    align-self: start;
+  }
+}
+
+.sce-lm-row:focus-within {
+  border-color: var(--border-neutral-normal, #d0d6dc);
+  box-shadow: 0 6px 18px -14px rgba(16, 28, 44, 0.5);
+}
+
+.sce-lm-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 48px;
+  flex: 0 0 auto;
+}
+
+.sce-lm-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--border-neutral-weak, #e2e6e9);
+  background: var(--bg-elevated-none, #fff);
+  overflow: hidden;
+}
+
+.sce-lm-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.sce-lm-swatch {
+  width: 46px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--action-primary-normal, #0068cc);
+}
+
+.sce-lm-face-name {
+  display: none;
+}
+
+.sce-lm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+
+.sce-lm-field > span {
+  font: 600 10.5px/1.2 "Open Sans", system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-weak, #576275);
+}
+
+.sce-lm-field input[type="text"],
+.sce-lm-field select {
+  height: 34px;
+  min-width: 0;
+  padding: 0 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: 400 13px/1 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-lm-field select {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 28px 0 10px;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  cursor: pointer;
+}
+
+/* Explicit button-based width picker: native selects are inconsistently
+   clickable inside SOMtoday's component/modal stacking contexts. */
+.sce-lm-span-picker { position: relative; display: block; }
+.sce-lm-span-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: 400 13px/1.2 "Open Sans", system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+.sce-lm-span-trigger:focus-visible,
+.sce-lm-span-menu button:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 1px;
+}
+.sce-lm-span-chevron { color: var(--text-weak, #576275); }
+.sce-lm-span-menu {
+  position: absolute;
+  z-index: 2147483647;
+  top: calc(100% + 4px);
+  right: 0;
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(280px, 80vw);
+  padding: 4px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: 8px;
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: 0 8px 24px rgba(16, 28, 44, .2);
+}
+.sce-lm-span-menu[hidden] { display: none !important; }
+.sce-lm-span-menu button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-strong, #181c20);
+  font: 400 13px/1.2 "Open Sans", system-ui, sans-serif;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sce-lm-span-menu button:hover,
+.sce-lm-span-menu button[aria-selected="true"] {
+  background: var(--bg-info-weakest, #eaf2fc);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-lm-field input[type="text"]:focus-visible,
+.sce-lm-field select:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 1px;
+}
+
+.sce-lm-colorwrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sce-lm-colorwrap input[type="color"] {
+  width: 42px;
+  height: 34px;
+  padding: 2px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  cursor: pointer;
+}
+
+.sce-lm-row--auto .sce-lm-colorwrap input[type="color"] {
+  opacity: 1;
+}
+
+.sce-lm-auto {
+  height: 34px;
+  padding: 0 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-moderate, #374048);
+  font: 600 12px/1 "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sce-lm-auto[aria-pressed="true"] {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--bg-info-weakest, #eaf2fc);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-lm-del {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+}
+
+.sce-lm-del:hover {
+  border-color: var(--border-negative-normal, #d32f0d);
+  background: var(--bg-negative-weakest, #ffefec);
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+.sce-lm-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-neutral-weak, #e2e6e9);
+  background: var(--bg-neutral-weakest, #f7f9fa);
+}
+
+.sce-lm-gap {
+  flex: 1 1 auto;
+}
+
+/* de knoppen onderin: eigen stijl, zodat het venster ook zonder de
+   stylesheet van het rooster klopt */
+.sce-lm-foot .sce-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 8px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: 600 13px/1 "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sce-lm-foot .sce-btn:hover {
+  background: var(--bg-neutral-weak, #eaedf0);
+}
+
+.sce-lm-foot .sce-btn--primary {
+  border-color: transparent;
+  background: var(--action-primary-normal, #0068cc);
+  color: #fff;
+}
+
+.sce-lm-foot .sce-btn--primary:hover {
+  background: var(--action-primary-strong, #004a94);
+}
+
+/* op een smal scherm: twee kolommen en de knoppen over de volle breedte */
+@media screen and (max-width: 720px) {
+  .sce-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* drie of vier breed past hier niet: dat wordt een volle rij van twee */
+  .sce-link[data-span="3"],
+  .sce-link[data-span="4"] {
+    grid-column: span 2;
+  }
+
+  .sce-link[data-span="1"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .sce-link[data-span="1"] .sce-link-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .sce-link[data-span="1"] .sce-link-name {
+    font-size: 12.5px;
+  }
+
+  .sce-lm {
+    padding: 8px;
+  }
+
+  .sce-lm-card {
+    max-height: 92vh;
+  }
+
+  }
+
+/* donkere modus: de kaartjes houden hun kleur, de rest volgt de tokens */
+html.dark .sce-link {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .sce-link-icon {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+html.dark .sce-lm-backdrop {
+  background: rgba(4, 8, 12, 0.62);
+}
+
+/* minder beweging: geen entree en geen optillen */
+@media (prefers-reduced-motion: reduce) {
+  .sce-lm-card {
+    animation: none;
+  }
+
+  .sce-link {
+    transition: none;
+  }
+
+  .sce-link:hover {
+    transform: none;
+  }
+}
+
+/* ----------------------------------------------------- vakantieteller -- */
+.sce-tile--holiday .sce-tile-head { align-items: flex-start; }
+.sce-tile--holiday .sce-tile-link { flex: 0 1 auto; max-width: 48%; white-space: nowrap; }
+.sce-tile--holiday .sce-tile-link span { overflow: hidden; text-overflow: ellipsis; }
+.sce-holiday-body { border: 1px solid var(--border-neutral-weak, #d9e0e7); }
+.sce-holiday-days { font-size: clamp(30px, 3vw, 42px); letter-spacing: 0; }
+.sce-tile--holiday[data-holiday-state="upcoming"] .sce-holiday-days { color: var(--action-primary-normal, #0068cc); }
+.sce-tile--holiday[data-holiday-state="active"] .sce-holiday-days {
+  color: var(--action-positive-normal, #3f8541);
+  font-size: 34px;
+}
+.sce-holiday-name { font-size: 13px; }
+.sce-holiday-dates {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.35 "Open Sans", sans-serif);
+}
+.sce-holiday-foot {
+  margin-top: 8px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 10px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-holiday-picker {
+  position: fixed;
+  z-index: 2147483600;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--text-strong, #181c20);
+  font-family: "Open Sans", sans-serif;
+}
+.sce-holiday-picker[hidden] { display: none !important; }
+.sce-holiday-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: rgb(15 25 35 / 55%);
+  cursor: default;
+  animation: sce-holiday-fade 160ms ease-out;
+}
+.sce-holiday-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: var(--border-radius-large, 10px);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: var(--shadow-raised-max, 0 16px 44px rgb(0 0 0 / 25%));
+  animation: sce-holiday-rise 190ms cubic-bezier(.2,.8,.2,1);
+}
+.sce-holiday-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--action-primary-normal, #0068cc);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.sce-holiday-dialog h2 {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-2, 700 23px/1.25 "Open Sans", sans-serif);
+}
+.sce-holiday-dialog > p {
+  margin: 9px 0 16px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 13px/1.5 "Open Sans", sans-serif);
+}
+.sce-holiday-region-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.sce-holiday-region {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px 12px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-weakest, #f3f5f6);
+  color: var(--text-strong, #181c20);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+.sce-holiday-region:hover,
+.sce-holiday-region:focus-visible {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  outline: none;
+  transform: translateY(-1px);
+}
+.sce-holiday-region strong { font-size: 15px; }
+.sce-holiday-region span { color: var(--text-weak, #576275); font-size: 11px; }
+.sce-holiday-dialog .sce-holiday-disclaimer {
+  margin: 13px 0;
+  padding: 9px 11px;
+  border-left: 3px solid var(--action-warning-normal, #da6710);
+  border-radius: 0 var(--border-radius-normal, 6px) var(--border-radius-normal, 6px) 0;
+  background: var(--bg-warning-weakest, #fff8e9);
+  color: var(--text-moderate, #374048);
+  font-size: 11px;
+}
+.sce-holiday-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.sce-holiday-actions a {
+  color: var(--action-primary-normal, #0068cc);
+  font-size: 12px;
+  text-decoration: none;
+}
+.sce-holiday-actions a:hover { text-decoration: underline; }
+.sce-holiday-later {
+  padding: 8px 12px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: transparent;
+  color: var(--text-moderate, #374048);
+  font: var(--body-action-small, 600 12px/1.2 "Open Sans", sans-serif);
+  cursor: pointer;
+}
+.sce-holiday-later:hover { background: var(--bg-neutral-weakest, #f3f5f6); }
+html.sce-holiday-picker-open { overflow: hidden; }
+@keyframes sce-holiday-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sce-holiday-rise { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 600px) {
+  .sce-holiday-dialog { padding: 21px 18px; }
+  .sce-holiday-region-options { grid-template-columns: 1fr; }
+  .sce-holiday-region { display: flex; align-items: baseline; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sce-holiday-backdrop, .sce-holiday-dialog { animation: none; }
+  .sce-holiday-region { transition: none; }
+}

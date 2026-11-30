@@ -1,0 +1,137 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "icons/icon128.png",
+         "16": "icons/icon16.png",
+         "32": "icons/icon32.png",
+         "48": "icons/icon48.png"
+      },
+      "default_popup": "popup.html",
+      "default_title": "Som++"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "content_scripts": [ {
+      "all_frames": false,
+      "css": [ "mod.css" ],
+      "js": [ "mod.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_start"
+   }, {
+      "all_frames": false,
+      "css": [ "weergave.css" ],
+      "js": [ "weergave.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_start"
+   }, {
+      "all_frames": false,
+      "js": [ "export-main.js", "sommy-secret-main.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "all_frames": false,
+      "css": [ "dropdowns.css", "inject.css" ],
+      "js": [ "dropdowns.js", "content.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "inject.css", "studiewijzer.css" ],
+      "js": [ "studiewijzer.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "dropdowns.css", "studiewijzer.css", "studiewijzer-ui.css" ],
+      "js": [ "dropdowns.js", "studiewijzer-ui.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "start.css" ],
+      "js": [ "start.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "timer.css" ],
+      "js": [ "timer.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "games.css" ],
+      "js": [ "games.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "settings.css" ],
+      "js": [ "settings.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "export.css" ],
+      "js": [ "export.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "js": [ "zip.min.js", "themepacks.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "js": [ "settings-io.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "dropdowns.css", "settings-panels.css" ],
+      "js": [ "dropdowns.js", "settings-panels.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "welcome.css" ],
+      "js": [ "welcome.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "cijfers.css" ],
+      "js": [ "cijfers.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   }, {
+      "all_frames": false,
+      "css": [ "sommy.css", "sommy-ai.css" ],
+      "js": [ "sommy-ai.js", "sommy.js" ],
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+      "run_at": "document_idle"
+   } ],
+   "description": "Aparte Som++-variant met Sommy op Chrome's ingebouwde, lokaal draaiende LanguageModel; geen cloud-AI.",
+   "host_permissions": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*" ],
+   "icons": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8F2u0Esq7xw5b1m8fjZKp7B06/L2iWUpR6Id5J00xjMWGQoAAa54qpIpRHXyQAUoMsqcFFYrm2Ctycl5aedzB/mJJPM8RXxg92SnFTopZHVqNCG2pALTB2ODO2W1+NVAwz45BoODKRuM9GmSkYBjIEIi2mAWVpMgOOS3zDPvCwNaJdZT2YrlXKTxQ8TX1XlIv7E89mvjpQnFpdKU2nFrOrj7kae+ESwbd/Kb1wt7dJOOHKno4CZv7Hg3bkNYOT6HEFkJeI/aOkpyMRCb4VYhW1fLUT7b/04z91ts35M2lWS3Hz0upChzwfwnpAdHQmXRupLRXJnGIRhZq19yCCt5DwIDAQAB",
+   "manifest_version": 3,
+   "minimum_chrome_version": "138",
+   "name": "Som++ AI (lokaal)",
+   "permissions": [ "storage", "activeTab", "unlimitedStorage" ],
+   "short_name": "Som++ AI",
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.2.0",
+   "version_name": "1.2.0 AI lokaal",
+   "web_accessible_resources": [ {
+      "matches": [ "*://leerling.somtoday.nl/*", "*://*.somtoday.nl/*", "http://localhost/*", "http://127.0.0.1/*" ],
+      "resources": [ "export-views/*", "images/*", "sounds/*", "themes/*", "data/the-dungeon/*", "zip.min.js", "page-console.js", "games/website-classics/*" ]
+   } ]
+}

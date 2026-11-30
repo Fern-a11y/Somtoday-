@@ -1,0 +1,842 @@
+/* =====================================================================
+   SOMtoday — Sommy (de bot van Som++)
+
+   Het knopje in de hoek, het chatvenster en het Sommy-tabblad in de
+   instellingen. Alles in de verf van Som++ zelf: dezelfde vlakken, lijnen
+   en letters als de cijferspagina en de instellingen, met het accent uit
+   het gekozen thema. Geen eigen kleurenpalet: licht, donker en elk thema
+   met een eigen primaire kleur werken hier vanzelf.
+   ===================================================================== */
+
+.sce-sommy {
+  --sommy-surface: var(--sce-surface, var(--bg-elevated-none, #fff));
+  --sommy-soft: var(--sce-surface-soft, var(--bg-neutral-weakest, #f7f9fa));
+  --sommy-weak: var(--sce-surface-weak, var(--bg-neutral-weak, #eaedf0));
+  --sommy-line: var(--sce-line, var(--border-neutral-normal, #e1e5e9));
+  --sommy-ink: var(--sce-ink, var(--text-strong, #181c20));
+  --sommy-ink-2: var(--sce-ink-2, var(--text-normal, #374048));
+  --sommy-ink-3: var(--sce-ink-3, var(--text-weak, #576275));
+  --sommy-accent: var(--sce-primary, var(--blue-60, #0068cc));
+  --sommy-accent-strong: var(--sce-primary-strong, var(--blue-80, #004a94));
+  --sommy-shadow: 0 18px 44px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.1);
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147482000;
+  font: 400 14px/1.45 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--sommy-ink);
+  pointer-events: none;
+}
+
+.sce-sommy[hidden] {
+  display: none !important;
+}
+
+.sce-sommy.is-links,
+.sce-sommy[data-pos='links'] {
+  right: auto;
+  left: 20px;
+}
+
+.sce-sommy > * {
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------- */
+/* het knopje                                                       */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-fab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--sommy-accent), var(--sommy-accent-strong));
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.24), 0 1px 3px rgba(16, 24, 40, 0.2);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sce-sommy-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(16, 24, 40, 0.3);
+}
+
+.sce-sommy-fab:active {
+  transform: scale(0.94);
+}
+
+.sce-sommy-fab:focus-visible {
+  outline: 3px solid var(--sommy-accent);
+  outline-offset: 3px;
+}
+
+.sce-sommy-fab .sce-sommy-face {
+  width: 34px;
+  height: 34px;
+}
+
+/* het stipje dat zegt: ik ben er */
+.sce-sommy-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sce-band-ruim, #2f7d32);
+  box-shadow: 0 0 0 3px var(--sommy-surface);
+}
+
+.sce-sommy.is-open .sce-sommy-dot {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* het gezichtje                                                    */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sce-sommy-face-bg {
+  fill: currentColor;
+  opacity: 0.16;
+}
+
+.sce-sommy-fab .sce-sommy-face .sce-sommy-face-bg {
+  fill: #fff;
+  opacity: 0.22;
+}
+
+.sce-sommy-eye,
+.sce-sommy-mouth {
+  fill: currentColor;
+}
+
+.sce-sommy-mouth {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sce-sommy-face.is-slaap .sce-sommy-eye {
+  transform: scaleY(0.2);
+  transform-origin: center;
+}
+
+/* ---------------------------------------------------------------- */
+/* het venster                                                      */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-panel {
+  position: absolute;
+  bottom: 70px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 372px;
+  max-height: min(560px, calc(100vh - 120px));
+  border: 1px solid var(--sommy-line);
+  border-radius: 16px;
+  background: var(--sommy-surface);
+  box-shadow: var(--sommy-shadow);
+  overflow: hidden;
+}
+
+.sce-sommy.is-links .sce-sommy-panel,
+.sce-sommy[data-pos='links'] .sce-sommy-panel {
+  right: auto;
+  left: 0;
+}
+
+.sce-sommy-panel[hidden] {
+  display: none !important;
+}
+
+.sce-sommy-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: linear-gradient(160deg, var(--sommy-accent), var(--sommy-accent-strong));
+  color: #fff;
+}
+
+.sce-sommy-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.sce-sommy-avatar .sce-sommy-face {
+  width: 26px;
+  height: 26px;
+}
+
+.sce-sommy-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sce-sommy-naam {
+  font: 700 15px/1.2 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-sommy-pers {
+  font-size: 11.5px;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sce-sommy-knop {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.sce-sommy-knop:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.sce-sommy-knop svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- */
+/* het gesprek                                                      */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-log {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+}
+
+.sce-sommy-msg {
+  display: flex;
+  max-width: 100%;
+}
+
+.sce-sommy-msg--jij {
+  justify-content: flex-end;
+}
+
+.sce-sommy-bubble {
+  max-width: 86%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sce-sommy-msg--bot .sce-sommy-bubble {
+  border-bottom-left-radius: 5px;
+  background: var(--sommy-soft);
+  color: var(--sommy-ink);
+  border: 1px solid var(--sommy-line);
+}
+
+.sce-sommy-msg--jij .sce-sommy-bubble {
+  border-bottom-right-radius: 5px;
+  background: var(--sommy-accent);
+  color: #fff;
+}
+
+.sce-sommy-bubble b {
+  font-weight: 700;
+}
+
+.sce-sommy-bubble em {
+  font-style: normal;
+  color: var(--sommy-ink-3);
+}
+
+.sce-sommy-msg--jij .sce-sommy-bubble em {
+  color: inherit;
+}
+
+.sce-sommy-msg.is-typen .sce-sommy-bubble {
+  opacity: 0.7;
+}
+
+/* de lijstjes in een antwoord (lessen, cijfers, taken) */
+.sce-sommy-list {
+  margin: 7px 0 2px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sce-sommy-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--sommy-line);
+}
+
+.sce-sommy-list li:last-child {
+  border-bottom: 0;
+}
+
+.sce-sommy-list li.is-toets .sce-sommy-li-vak {
+  font-weight: 600;
+}
+
+.sce-sommy-li-tijd {
+  flex: 0 0 auto;
+  min-width: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--sommy-ink-2);
+}
+
+.sce-sommy-li-vak {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sce-sommy-li-vak em {
+  color: var(--sommy-ink-3);
+  font-size: 12px;
+}
+
+.sce-sommy-li-toets {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: var(--sce-band-onvoldoende, #d32f0d);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- */
+/* de snelle vragen en het typveld                                  */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 8px;
+}
+
+.sce-sommy-chip {
+  padding: 5px 10px;
+  border: 1px solid var(--sommy-line);
+  border-radius: 99px;
+  background: var(--sommy-surface);
+  color: var(--sommy-ink-2);
+  font: 600 11.5px/1.2 "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.sce-sommy-chip:hover {
+  border-color: var(--sommy-accent);
+  color: var(--sommy-accent);
+  background: var(--sommy-soft);
+}
+
+.sce-sommy-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--sommy-line);
+  background: var(--sommy-surface);
+}
+
+.sce-sommy-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--sommy-line);
+  border-radius: 10px;
+  background: var(--sommy-surface);
+  color: var(--sommy-ink);
+  font: 400 13.5px/1 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-sommy-input::placeholder {
+  color: var(--sommy-ink-3);
+  opacity: 1;
+}
+
+.sce-sommy-input:focus {
+  outline: 2px solid var(--sommy-accent);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.sce-sommy-send {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sommy-accent);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.sce-sommy-send:hover {
+  background: var(--sommy-accent-strong);
+}
+
+.sce-sommy-send:active {
+  transform: scale(0.94);
+}
+
+.sce-sommy-send svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- */
+/* het tabblad in de instellingen                                   */
+/* ---------------------------------------------------------------- */
+
+.sce-sommy-kop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--sommy-accent, var(--blue-60, #0068cc)), var(--sommy-accent-strong, var(--blue-80, #004a94)));
+  color: #fff;
+}
+
+.sce-sommy-kop-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.sce-sommy-kop-avatar .sce-sommy-face {
+  width: 32px;
+  height: 32px;
+}
+
+.sce-sommy-santa-hat { display: none; position: absolute; z-index: 2; top: -7px; right: 1px; width: 24px; height: 21px; transform: rotate(18deg); pointer-events: none; }
+.sce-sommy-santa-hat::before { content: ''; position: absolute; inset: 1px 2px 5px 3px; background: #d62e35; clip-path: polygon(0 100%, 100% 100%, 76% 0); border-radius: 3px 8px 1px 1px; }
+.sce-sommy-santa-hat::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 6px; border-radius: 5px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 16%); }
+.sce-sommy-santa-hat i { position: absolute; z-index: 1; top: -1px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 16%); }
+.sce-sommy.is-festive .sce-sommy-santa-hat { display: block; }
+.sce-sommy.is-festive .sce-sommy-kop { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%); }
+
+.sce-sommy-kop-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sce-sommy-kop-text b {
+  font: 700 20px/1.2 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-sommy-kop-text span {
+  font-size: 12.5px;
+  opacity: 0.92;
+}
+
+.sce-sommy-pill {
+  flex: 0 0 auto;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.22);
+  font: 700 11px/1.2 "Open Sans", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sce-sommy-pill.is-aan {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--sommy-accent-strong, #004a94);
+}
+
+/* de vijf persoonlijkheden */
+.sce-sommy-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sce-sommy-pick {
+  display: flex;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+  border-radius: 10px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.sce-sommy-pick:hover {
+  border-color: var(--sommy-accent, var(--blue-60, #0068cc));
+}
+
+/* de gekozen kaart: een rand in het accent en een heel lichte tint ervan.
+   Geen vast licht vlak — dan werd de tekst in donkere thema's onleesbaar. */
+.sce-sommy-pick.is-on {
+  border-color: var(--sommy-accent, var(--blue-60, #0068cc));
+  box-shadow: 0 0 0 2px rgba(0, 104, 204, 0.16);
+  background: rgba(0, 104, 204, 0.07);
+}
+
+.sce-sommy-pick-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  background: rgba(127, 140, 152, 0.16);
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-sommy-pick.is-on .sce-sommy-pick-ico {
+  background: var(--sommy-accent, #0068cc);
+  color: #fff;
+}
+
+.sce-sommy-pick-ico svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.sce-sommy-pick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sce-sommy-pick-text b {
+  font: 700 13px/1.25 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-sommy-pick-text i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sommy-accent, #0068cc);
+}
+
+.sce-sommy-pick-text span {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--sce-panel-text-weak, #576275);
+}
+
+/* het voorbeeldje onderaan het tabblad */
+.sce-sommy-proef {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+  border-radius: 12px;
+  background: rgba(127, 140, 152, 0.08);
+}
+
+.sce-sommy-proef .sce-sommy-msg {
+  max-width: 100%;
+}
+
+.sce-sommy-proef .sce-sommy-bubble {
+  max-width: 100%;
+}
+
+.sce-sommy-proef-knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------- */
+/* donker                                                           */
+/* ---------------------------------------------------------------- */
+
+html.dark .sce-sommy,
+html.night .sce-sommy,
+html[data-sce-schema='dark'] .sce-sommy {
+  --sommy-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .sce-sommy-dot,
+html.night .sce-sommy-dot,
+html[data-sce-schema='dark'] .sce-sommy-dot {
+  background: var(--sce-band-ruim, #5ec46b);
+}
+
+html.dark .sce-sommy-pick.is-on,
+html.night .sce-sommy-pick.is-on,
+html[data-sce-schema='dark'] .sce-sommy-pick.is-on {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .sce-sommy-proef,
+html.night .sce-sommy-proef,
+html[data-sce-schema='dark'] .sce-sommy-proef {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ---------------------------------------------------------------- */
+/* telefoon                                                         */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 620px) {
+  .sce-sommy {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .sce-sommy.is-links,
+  .sce-sommy[data-pos='links'] {
+    left: 12px;
+  }
+
+  .sce-sommy-fab {
+    width: 52px;
+    height: 52px;
+  }
+
+  .sce-sommy-panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 74px;
+    width: auto;
+    max-height: calc(100vh - 110px);
+  }
+
+  .sce-sommy.is-links .sce-sommy-panel,
+  .sce-sommy[data-pos='links'] .sce-sommy-panel {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+/* wie liever geen beweging ziet */
+@media (prefers-reduced-motion: reduce) {
+  .sce-sommy-fab,
+  .sce-sommy-fab:hover,
+  .sce-sommy-fab:active,
+  .sce-sommy-send:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Sommy's kleine geheime feesthoek — lokaal en alleen na een handmatige klik. */
+.sce-sommy-secret-menu {
+  position: fixed;
+  z-index: 2147483600;
+  top: 16px;
+  left: 50%;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  padding: 16px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: 16px;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  box-shadow: 0 14px 44px rgb(20 30 50 / 28%);
+  font: 14px/1.45 "Open Sans", system-ui, sans-serif;
+  animation: sce-secret-in 180ms ease-out both;
+}
+
+@keyframes sce-secret-in {
+  from { opacity: 0; margin-top: -8px; }
+  to { opacity: 1; margin-top: 0; }
+}
+
+.sce-sommy-secret-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sce-sommy-secret-head b { font-size: 16px; }
+.sce-sommy-secret-head span { font-size: 23px; }
+.sce-sommy-secret-copy { margin: 0 0 12px; color: var(--text-weak, #576275); }
+
+.sce-sommy-secret-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sce-sommy-secret-actions button {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  border-radius: 9px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.sce-sommy-secret-actions button:hover,
+.sce-sommy-secret-actions button:focus-visible {
+  border-color: var(--action-primary-normal, #0068cc);
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 1px;
+}
+
+.sce-sommy-secret-actions button[data-on="1"] {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-sommy-secret-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+}
+
+.sce-sommy-party-layer,
+.sce-sommy-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481500;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sce-sommy-party-layer {
+  display: none;
+  opacity: .28;
+  background:
+    radial-gradient(ellipse at 18% 22%, #ff55b8 0, transparent 42%),
+    radial-gradient(ellipse at 82% 18%, #48dcff 0, transparent 43%),
+    radial-gradient(ellipse at 70% 80%, #ffdf49 0, transparent 42%),
+    radial-gradient(ellipse at 20% 82%, #7d64ff 0, transparent 44%);
+  mix-blend-mode: screen;
+}
+
+.sce-sommy-party-layer.is-on {
+  display: block;
+  animation: sce-disco-hue 7s linear infinite alternate;
+}
+
+@keyframes sce-disco-hue {
+  from { filter: hue-rotate(0deg) saturate(1.35); }
+  to { filter: hue-rotate(150deg) saturate(1.7); }
+}
+
+.sce-sommy-confetti-piece {
+  position: absolute;
+  top: -24px;
+  display: block;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: .95;
+  animation: sce-confetti-fall 3.4s cubic-bezier(.2,.65,.35,1) forwards;
+}
+
+@keyframes sce-confetti-fall {
+  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--sce-drift, 40px), 112vh, 0) rotate(780deg); opacity: .9; }
+}
+
+html.dark .sce-sommy-secret-menu,
+html.night .sce-sommy-secret-menu,
+html[data-sce-schema='dark'] .sce-sommy-secret-menu {
+  border-color: var(--border-neutral-weak, #454f59);
+  background: var(--bg-elevated-none, #242b31);
+  color: var(--text-strong, #eef3f7);
+}
+
+html.dark .sce-sommy-secret-actions button,
+html.night .sce-sommy-secret-actions button,
+html[data-sce-schema='dark'] .sce-sommy-secret-actions button {
+  border-color: var(--border-neutral-weak, #454f59);
+  background: var(--bg-neutral-weakest, #2a3137);
+  color: var(--text-strong, #eef3f7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-sommy-secret-menu { animation: none; }
+  .sce-sommy-party-layer.is-on { animation: none; }
+  .sce-sommy-confetti-piece { animation-duration: 1ms; }
+}

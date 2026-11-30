@@ -1,0 +1,1790 @@
+/* =====================================================================
+   Som++ — v2
+   Styling is built *entirely* on SOMtoday's own design tokens so the
+   extension inherits the school theme (hmy-* palette), light/dark mode
+   and the Open Sans typography of the page it lives in.
+   Every token has a literal fallback for the case where the page CSS
+   has not loaded (or SOMtoday renames a token).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- pen */
+.calendar-edit-pen[hidden],
+.sce-modal [hidden],
+.sce-btn[hidden] {
+  display: none !important;
+}
+
+.calendar-edit-pen {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--action-neutral-strong, #374048);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgb(56 64 76 / 25%));
+  opacity: 0.8;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.calendar-edit-pen svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+sl-rooster-item:hover .calendar-edit-pen,
+sl-rooster-item:focus-within .calendar-edit-pen,
+.calendar-edit-pen:hover,
+.calendar-edit-pen:focus-visible {
+  opacity: 1;
+}
+
+.calendar-edit-pen:hover {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #005eb8);
+}
+
+.calendar-edit-pen:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+/* the tiny pen is useless on touch screens where hover never happens */
+@media (hover: none) {
+  .calendar-edit-pen {
+    opacity: 1;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* cards hidden by "Verwijderen" */
+sl-rooster-item.sce-removed {
+  display: none !important;
+}
+
+/* cards created by the extension (clones of a native card) */
+sl-rooster-item.sce-added,
+sl-rooster-item.sce-moved {
+  z-index: 2;
+}
+
+/* an added lesson that shares its hour with a real lesson is nudged
+   to the right instead of hiding underneath it */
+sl-rooster-item.sce-overlap,
+.sce-native-card.sce-overlap {
+  z-index: 4;
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgb(56 64 76 / 25%));
+}
+
+/* ------------------------------------------------- overlay + dialog */
+.sce-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-family: "Open Sans", "Open Sans", system-ui, sans-serif;
+}
+
+.sce-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-mask-normal, rgb(0 0 0 / 50%));
+  animation: sce-fade 0.14s ease-out both;
+}
+
+.sce-modal-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgb(56 64 76 / 25%));
+  animation: sce-pop 0.14s ease-out both;
+}
+
+@keyframes sce-fade {
+  from { opacity: 0; }
+}
+
+@keyframes sce-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-modal-backdrop,
+  .sce-modal-panel {
+    animation: none;
+  }
+
+  .calendar-edit-pen {
+    transition: none;
+  }
+}
+
+.sce-modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 20px 12px;
+}
+
+.sce-modal-head h2 {
+  margin: 0;
+  font: var(--heading-2, 700 20px/1.4 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-modal-sub {
+  margin: 4px 0 0;
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  color: var(--text-moderate, #374048);
+}
+
+.sce-icon-btn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-normal, 6px);
+  background: none;
+  color: var(--action-neutral-normal, #576275);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.sce-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sce-icon-btn:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-icon-btn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+/* state chips ("Gewijzigd", "Vervallen", "Huiswerk", …) */
+.sce-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px 4px;
+}
+
+.sce-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-max, 50px);
+  font: 600 12px/1 "Open Sans", sans-serif;
+  white-space: nowrap;
+}
+
+.sce-chip--warning {
+  background: var(--bg-warning-weakest, #ffefe3);
+  border-color: var(--border-warning-normal, #da6710);
+  color: var(--fg-on-warning-weakest, #7a3200);
+}
+
+.sce-chip--negative {
+  background: var(--bg-negative-weakest, #ffefec);
+  border-color: var(--border-negative-normal, #d32f0d);
+  color: var(--fg-on-negative-weakest, #7d1a05);
+}
+
+.sce-chip--neutral {
+  background: var(--bg-neutral-weak, #e5e8eb);
+  border-color: var(--border-neutral-normal, #d0d6dc);
+  color: var(--text-moderate, #374048);
+}
+
+.sce-chip--alternative {
+  background: var(--bg-alternative-weakest, #f4efff);
+  border-color: var(--border-alternative-normal, #7a4ddb);
+  color: var(--fg-on-alternative-weakest, #3d1d7a);
+}
+
+/* ------------------------------------------------------------- form */
+.sce-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 8px;
+}
+
+.sce-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 420px) {
+  .sce-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sce-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sce-field > label {
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  color: var(--text-moderate, #374048);
+}
+
+.sce-input,
+.sce-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sce-input::placeholder {
+  color: var(--text-weakest, #6b7885);
+}
+
+.sce-input:hover,
+.sce-select:hover {
+  border-color: var(--border-neutral-strongest, #576275);
+}
+
+.sce-input:focus,
+.sce-select:focus {
+  outline: none;
+  border-color: var(--border-primary-strong, #004a94);
+  box-shadow: 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-select-wrap {
+  position: relative;
+}
+
+.sce-select {
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.sce-select-wrap > svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+  fill: var(--action-neutral-normal, #576275);
+  pointer-events: none;
+}
+
+.sce-hint {
+  margin: 0;
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  color: var(--text-weak, #576275);
+}
+
+.sce-orig {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 3px 20px 0;
+  font: var(--body-content-smallest-regular, 400 12px/1.4 "Open Sans", sans-serif);
+  color: var(--text-weak, #576275);
+}
+
+.sce-linkbtn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--action-primary-normal, #005eb8);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sce-linkbtn:hover {
+  color: var(--action-primary-strong, #004a94);
+}
+
+.sce-linkbtn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ----------------------------------------------------------- footer */
+.sce-modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px 20px;
+}
+
+.sce-foot-left,
+.sce-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sce-foot-right {
+  margin-left: auto;
+}
+
+@media (max-width: 520px) {
+  .sce-modal-foot {
+    flex-wrap: wrap;
+  }
+
+  .sce-foot-left {
+    order: 2;
+  }
+
+  .sce-foot-right {
+    order: 1;
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .sce-foot-right .sce-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .sce-foot-left {
+    width: 100%;
+  }
+
+  .sce-foot-left .sce-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* native-looking buttons (hmy-button metrics: 40px / 6px / 14px 600) */
+.sce-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-normal, 6px);
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sce-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.sce-btn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+.sce-btn--primary {
+  background: var(--bg-positive-normal, #3f8541);
+  color: var(--fg-on-positive-normal, #fff);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgb(56 64 76 / 25%));
+}
+
+.sce-btn--primary:hover {
+  background: var(--bg-positive-strong, #2f6a31);
+}
+
+.sce-btn--secondary {
+  background: var(--bg-primary-normal, #005eb8);
+  color: var(--fg-on-primary-normal, #fff);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgb(56 64 76 / 25%));
+}
+
+.sce-btn--secondary:hover {
+  background: var(--bg-primary-strong, #004a94);
+}
+
+.sce-btn--tertiary {
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  background: none;
+  color: var(--text-strong, #181c20);
+}
+
+.sce-btn--tertiary:hover {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-strong, #004a94);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-btn[data-act="test-hour"].is-on {
+  border-color: var(--border-negative-normal, #d32f0d);
+  background: var(--bg-negative-normal, #d32f0d);
+  color: var(--fg-on-negative-normal, #fff);
+}
+
+.sce-btn--danger {
+  border: 1px solid transparent;
+  background: none;
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+.sce-btn--danger:hover {
+  background: var(--bg-negative-weakest, #ffefec);
+  border-color: var(--border-negative-normal, #d32f0d);
+}
+
+.sce-btn:disabled {
+  border-color: var(--disabled-border, #8b98a5);
+  background: var(--disabled-bg, #e5e8eb);
+  color: var(--disabled-fg, #6b7885);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------- edit mode --
+   The switch sits in SOMtoday's own rooster toolbar, right next to
+   "Toon weekend", and uses the exact hmy-button tertiary metrics.
+   Inactive = the same quiet button as SOMtoday's own; active = the
+   pressed look hmy-button.tertiary.active has. */
+.sce-toolbar-edit svg,
+.sce-toolbar-add svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sce-toolbar-reset svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* "Alles terugzetten": staat naast "Les toevoegen" en hoort bij de
+   bewerkmodus. Bestaat er niets om terug te zetten, dan is hij rustig uit;
+   de eerste klik wapent hem ("Zeker weten?"), de tweede zet alles terug. */
+.sce-toolbar-reset {
+  /* alleen een icoon: past naast "Les toevoegen" zonder dat de rij van de
+     weekkop hoger wordt (waar de dag-namen onder staan) */
+  flex: 0 0 auto;
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  color: var(--text-moderate, #374048);
+}
+
+.sce-toolbar-edit,
+.sce-toolbar-add {
+  flex: 0 0 auto;
+}
+
+.sce-toolbar-reset:hover:not(:disabled) {
+  background: var(--bg-negative-weakest, #ffefec);
+  border-color: var(--border-negative-normal, #d32f0d);
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+.sce-toolbar-reset.is-armed {
+  border-color: var(--border-negative-normal, #d32f0d);
+  background: var(--bg-negative-weakest, #ffefec);
+  color: var(--action-negative-normal, #d32f0d);
+  box-shadow: inset 0 0 0 1px var(--border-negative-normal, #d32f0d);
+}
+
+.sce-toolbar-reset:disabled {
+  border-color: var(--border-neutral-normal, #d0d6dc);
+  background: none;
+  color: var(--text-weak, #576275);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* the little "off" slash is cut out of the pencil with the page background */
+.sce-toolbar-edit svg .sce-slash-cut {
+  fill: none;
+  stroke: var(--bg-neutral-none, #fff);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.sce-toolbar-edit svg .sce-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sce-toolbar-edit.is-active {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-toolbar-edit.is-active:hover {
+  background: var(--bg-primary-weak, #cfe4fb);
+}
+
+.sce-toolbar-edit:not(.is-active) {
+  color: var(--text-moderate, #374048);
+}
+
+.sce-toolbar-edit:not(.is-active):hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  border-color: var(--border-neutral-strongest, #576275);
+  color: var(--text-strong, #181c20);
+}
+
+@media (max-width: 900px) {
+  .sce-toolbar-edit span,
+  .sce-toolbar-add span,
+  .sce-toolbar-reset span {
+    display: none;
+  }
+
+  .sce-toolbar-edit,
+  .sce-toolbar-add,
+  .sce-toolbar-reset {
+    width: 40px;
+    padding: 0;
+  }
+
+  .sce-toolbar-edit svg,
+  .sce-toolbar-add svg,
+  .sce-toolbar-reset svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ------------------------------------------------------------ toast */
+.sce-toast {
+  position: fixed;
+  z-index: 2147483001;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-max, #374048);
+  color: var(--fg-on-neutral-max, #fff);
+  box-shadow: var(--shadow-raised-max, 0 4px 16px rgb(56 64 76 / 25%));
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  transform: translateX(-50%);
+  animation: sce-toast-in 0.16s ease-out both;
+}
+
+@keyframes sce-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.sce-toast-action {
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.sce-toast-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------- fallback card ----
+   Only used when the week contains no native card to clone (an empty
+   schedule). Mirrors sl-rooster-item's own metrics so an added lesson
+   still looks like a SOMtoday card. */
+.sce-native-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  overflow: hidden;
+  border-left: 4px solid var(--border-primary-normal, #005eb8);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  cursor: pointer;
+}
+
+.sce-native-card .bovenregel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 0;
+}
+
+.sce-native-card .titel {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sce-native-card .onderregel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sce-native-card .locatie {
+  overflow: hidden;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-regular, 400 14px/1.4 "Open Sans", sans-serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sce-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-primary-normal, #005eb8);
+  color: var(--fg-on-primary-normal, #fff);
+  font: 600 12px/1 "Open Sans", sans-serif;
+  white-space: nowrap;
+}
+
+.sce-pill .opacity-80 {
+  opacity: 0.8;
+}
+
+/* --------------------------------------------------------- helpers */
+.sce-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- pickers */
+/* Buttons instead of <select>: SOMtoday's own focus handling closed native
+   dropdown popups the moment you picked an option. */
+
+.sce-label {
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sce-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 8px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+
+.sce-choice-btn:hover {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-strong, #004a94);
+}
+
+.sce-choice-btn:active {
+  transform: scale(0.97);
+}
+
+.sce-choice-btn:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+.sce-choice-btn[aria-checked="true"] {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  box-shadow: inset 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-choice-main {
+  font: var(--body-content-small-semi, 600 14px/1.4 "Open Sans", sans-serif);
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.sce-choice-time {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.2 "Open Sans", sans-serif);
+  white-space: nowrap;
+}
+
+.sce-choice-btn[aria-checked="true"] .sce-choice-time {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.sce-choice--slots .sce-choice-btn {
+  min-width: 46px;
+  padding: 0 6px;
+}
+
+.sce-choice--weeks .sce-choice-btn {
+  min-width: 84px;
+}
+
+@media (max-width: 520px) {
+  .sce-choice-btn {
+    min-width: 44px;
+    height: 42px;
+    padding: 0 6px;
+  }
+
+  .sce-choice--slots .sce-choice-btn {
+    min-width: 40px;
+  }
+}
+
+/* De docent staat op een eigen regel onder het lokaal — niet ernaast, want
+   dan leek het één gegeven ("184 · evel"). De onderregel is daarom een kolom;
+   met alleen een lokaal verandert er niets aan de kaart. */
+/* !important omdat SOMtoday zijn eigen regel met een Angular-attribuut
+   (`.onderregel[_ngcontent-…]`) zwaarder laat wegen: die zet `align-items:
+   center` en een kolomtussenruimte. */
+sl-rooster-item .onderregel,
+.sce-native-card .onderregel {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* met een docent erbij is de kaart vol: het lokaal een tikje kleiner, zodat
+   beide regels binnen de kaarthoogte passen */
+/* De docent staat niet meer op de kaart (alleen het lokaal, zoals SOMtoday
+   het zelf doet). Mocht er uit een oude sessie nog een regel staan, dan valt
+   die hier weg. */
+.sce-docent,
+sl-rooster-item .onderregel > [class*="docent"],
+sl-rooster-item .onderregel > [class*="leraar"],
+sl-rooster-item .onderregel > [class*="teacher"],
+.sce-native-card .onderregel > [class*="docent"],
+.sce-native-card .onderregel > [class*="leraar"],
+.sce-native-card .onderregel > [class*="teacher"] {
+  display: none !important;
+}
+
+/* Alleen in bewerkmodus: klikbare docentnickname die de per-leseditor opent. */
+sl-rooster-item .onderregel > .sce-teacher-nickname {
+  display: inline-flex !important;
+  align-items: center;
+  max-width: 100%;
+  margin: 2px 0 0;
+  padding: 1px 5px;
+  border: 1px dashed var(--border-primary-strong, #005eb8);
+  border-radius: 4px;
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #005eb8);
+  font: 600 10px/1.25 "Open Sans", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+sl-rooster-item .onderregel > .sce-teacher-nickname:hover,
+sl-rooster-item .onderregel > .sce-teacher-nickname:focus-visible {
+  background: var(--bg-primary-weak, #d6ebff);
+  outline: 2px solid var(--border-primary-strong, #005eb8);
+  outline-offset: 1px;
+}
+
+/* De weektaken-popup hangt een paar pixels verder naar rechts dan de
+   leskaarten; een kaart die er helemaal onder ligt stak met zijn linkerrand
+   (bij een gewijzigde les: oranje) net naast de popup uit. Zo'n kaart is
+   volledig afgedekt en gaat weg. Een kaart die er nog onderuit komt, blijft
+   gewoon staan. */
+sl-rooster-item[data-sce-behind-popup]:not(.sce-toets-uur),
+.sce-native-card[data-sce-behind-popup]:not(.sce-toets-uur) {
+  visibility: hidden !important;
+}
+
+/* Een toetskaart blijft herkenbaar, ook wanneer een SOMtoday-popup eroverheen
+   valt. De popup blijft erboven; alleen de rode kaartmarkering verdwijnt niet. */
+sl-rooster-item.sce-toets-uur[data-sce-behind-popup],
+.sce-native-card.sce-toets-uur[data-sce-behind-popup] {
+  visibility: visible !important;
+}
+
+/* ------------------------------------------------- schaduwvakken ------ */
+/* In de bewerkmodus is elk leeg uur een knop: een rustige schaduw met een
+   plusje, in de kleuren van de pagina. Klik erop en je voegt daar een les
+   toe — de plek waar je klikt is de plek van de les. */
+.sce-slot-shadow {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0 7px;
+  border: 1px dashed var(--border-neutral-strong, #a9b3bd);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, rgb(243 245 246 / 55%));
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.2 "Open Sans", sans-serif);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0;
+  animation: sce-shadow-in 0.22s ease forwards;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+@keyframes sce-shadow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sce-slot-shadow-plus {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--bg-neutral-weak, #eaedf0);
+  color: var(--action-primary-normal, #005eb8);
+}
+
+.sce-slot-shadow-plus svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.sce-slot-shadow-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sce-slot-shadow-time {
+  margin-left: auto;
+  color: var(--text-weak, #8a94a1);
+  font-variant-numeric: tabular-nums;
+}
+
+.sce-slot-shadow:hover,
+.sce-slot-shadow:focus-visible {
+  border-style: solid;
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--text-strong, #283139);
+  outline: none;
+}
+
+.sce-slot-shadow:hover .sce-slot-shadow-plus,
+.sce-slot-shadow:focus-visible .sce-slot-shadow-plus {
+  background: var(--action-primary-normal, #005eb8);
+  color: #fff;
+}
+
+/* de vaste plek van de les in het venster (geen dag- en uurkeuze meer) */
+.sce-when {
+  margin: 0;
+  padding: 9px 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-normal, #374048);
+  font: var(--body-content-small-regular, 400 13px/1.4 "Open Sans", sans-serif);
+}
+
+.sce-when b {
+  color: var(--text-strong, #181c20);
+  font-weight: 600;
+}
+
+/* ==================================================================
+   Huiswerkmodus (bewerkmodus → Huiswerk)
+
+   Een lade met de taken die nog openstaan, en een venstertje waarin je
+   kiest hoe lang je werkt (10–120 minuten) en hoe laat je begint. Het
+   geplande blok komt als kaart in het rooster, met een streepjesrand en
+   de duur erbij — nooit te verwarren met een echte les.
+   ================================================================== */
+
+.sce-toolbar-hw {
+  flex: 0 0 auto;
+}
+
+.sce-toolbar-hw svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sce-toolbar-hw.is-active {
+  border-color: var(--border-primary-normal, #005eb8);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #005eb8);
+}
+
+/* ---------------------------------------------------------- de lade */
+
+.sce-hw-panel {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2147482400;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 36px);
+  max-height: min(58vh, 520px);
+  padding: 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-raised, 10px);
+  background: var(--bg-neutral-none, #fff);
+  box-shadow: var(--shadow-raised-max, 0 8px 28px rgb(26 33 40 / 22%));
+  font: var(--body-content-small-regular, 400 13px/1.4 "Open Sans", sans-serif);
+  color: var(--text-normal, #374048);
+  animation: sce-hw-in 0.16s ease both;
+}
+
+@keyframes sce-hw-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.sce-hw-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sce-hw-title {
+  font: var(--heading-content-small-strong, 600 14px/1.3 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-hw-study-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-primary-normal, #b6d4f0);
+  border-radius: var(--border-radius-normal, 6px);
+  color: var(--action-primary-normal, #005eb8);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.sce-hw-study-link:hover,
+.sce-hw-study-link:focus-visible {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  outline: 2px solid var(--border-primary-normal, #005eb8);
+  outline-offset: 1px;
+}
+
+.sce-hw-count {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-neutral-weak, #eaedf0);
+  color: var(--text-moderate, #576275);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sce-hw-count:empty {
+  display: none;
+}
+
+.sce-hw-x {
+  margin-left: auto;
+}
+
+.sce-hw-hint {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.sce-hw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.sce-hw-task {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-left: 3px solid var(--action-primary-normal, #005eb8);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sce-hw-task:hover,
+.sce-hw-task:focus-visible {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-normal, #005eb8);
+  outline: none;
+}
+
+.sce-hw-task:active {
+  cursor: grabbing;
+  transform: scale(0.99);
+}
+
+.sce-hw-task.is-armed {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--action-primary-normal, #005eb8);
+  box-shadow: inset 0 0 0 1px var(--action-primary-normal, #005eb8);
+}
+
+.sce-hw-task-subject {
+  font-weight: 600;
+  color: var(--text-strong, #181c20);
+}
+
+.sce-hw-task-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-normal, #374048);
+  font-size: 12px;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sce-hw-task-meta {
+  color: var(--text-weak, #576275);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.sce-hw-empty {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-moderate, #576275);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------- wat er meesleept */
+
+.sce-hw-ghost {
+  position: fixed;
+  z-index: 2147483600;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--action-primary-normal, #005eb8);
+  color: #fff;
+  font: 600 12px/1.3 "Open Sans", sans-serif;
+  box-shadow: 0 6px 18px rgb(0 40 80 / 30%);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+}
+
+html[data-sce-hw-dragging="1"] .sce-hw-task {
+  cursor: grabbing;
+}
+
+html[data-sce-hw-dragging="1"],
+html[data-sce-hw-armed="1"] sl-rooster-dag {
+  cursor: copy;
+}
+
+/* het lichte blok op de plek waar je hem loslaat */
+.sce-hw-preview {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 2px dashed var(--border-primary-strong, #004a94);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-primary-weakest, rgb(234 244 255 / 92%));
+  color: var(--action-primary-normal, #005eb8);
+  font: 600 11px/1.2 "Open Sans", sans-serif;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------- het venstertje */
+
+.sce-hw-pop {
+  position: fixed;
+  z-index: 2147483200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 288px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-raised, 10px);
+  background: var(--bg-neutral-none, #fff);
+  box-shadow: var(--shadow-raised-max, 0 10px 32px rgb(26 33 40 / 26%));
+  font: var(--body-content-small-regular, 400 13px/1.4 "Open Sans", sans-serif);
+  color: var(--text-normal, #374048);
+  animation: sce-hw-in 0.14s ease both;
+}
+
+.sce-hw-pop.is-centered {
+  transform: translate(-50%, -50%);
+}
+
+.sce-hw-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sce-hw-pop-subject {
+  font: var(--heading-content-small-strong, 600 15px/1.3 "Open Sans", sans-serif);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-hw-pop-task {
+  margin: -4px 0 0;
+  color: var(--text-moderate, #576275);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sce-hw-pop-task[hidden] {
+  display: none;
+}
+
+.sce-hw-pop-when {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-normal, #374048);
+  font-size: 12px;
+}
+
+.sce-hw-pop-when b {
+  color: var(--text-strong, #181c20);
+  font-weight: 600;
+}
+
+.sce-hw-durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sce-hw-dur {
+  margin: 0;
+  padding: 5px 9px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 999px;
+  background: var(--bg-neutral-none, #fff);
+  color: var(--text-normal, #374048);
+  font: 500 11.5px/1.2 "Open Sans", sans-serif;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sce-hw-dur:hover {
+  border-color: var(--border-primary-normal, #005eb8);
+  color: var(--action-primary-normal, #005eb8);
+}
+
+.sce-hw-dur.is-on {
+  border-color: var(--action-primary-normal, #005eb8);
+  background: var(--action-primary-normal, #005eb8);
+  color: #fff;
+}
+
+.sce-hw-range,
+.sce-hw-start {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.sce-hw-start {
+  grid-template-columns: auto 1fr;
+}
+
+/* ------------------------------------------------- de schakelaar "Elke week" */
+
+/* Een echte checkbox (dus met het toetsenbord en met een schermlezer te
+   gebruiken), maar geschilderd als een schakelkaart: het rondje links, de
+   uitleg ernaast, en de hele kaart is klikbaar. */
+.sce-hw-repeat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+  padding: 9px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-raised, 10px);
+  background: var(--bg-neutral-weakest, #f6f8fa);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.sce-hw-repeat:hover {
+  border-color: var(--border-primary-strong, #004a94);
+}
+
+.sce-hw-repeat:focus-within {
+  outline: 2px solid var(--action-primary-normal, #005eb8);
+  outline-offset: 1px;
+}
+
+.sce-hw-repeat-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sce-hw-repeat-box {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-neutral-weak, #dfe5ea);
+  color: var(--text-weak, #576275);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sce-hw-repeat-box svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.sce-hw-repeat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sce-hw-repeat-text b {
+  color: var(--text-strong, #181c20);
+  font: 600 12.5px/1.25 "Open Sans", sans-serif;
+}
+
+.sce-hw-repeat-hint {
+  color: var(--text-weak, #576275);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.sce-hw-repeat.is-on {
+  border-color: var(--action-primary-normal, #005eb8);
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+.sce-hw-repeat.is-on .sce-hw-repeat-box {
+  background: var(--action-primary-normal, #005eb8);
+  color: var(--fg-on-primary-normal, #fff);
+}
+
+/* --------------------------------------------------- de eindtijd op een les */
+
+/* Staat "Eindtijd bij elke les" aan, dan staat achter SOMtoday's begintijd de
+   eindtijd: 11:20–12:10. Zelfde maat als de begintijd, iets rustiger van
+   kleur, en nooit breder dan de pil. */
+.sce-endtime {
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+html[data-sce-eindtijd='1'] sl-rooster-item hmy-pill,
+html[data-sce-eindtijd='1'] sl-rooster-item .sce-pill {
+  padding-right: 7px;
+  letter-spacing: -0.1px;
+}
+
+/* het terugkeer-teken op een blok dat elke week komt */
+.sce-recurring::after {
+  content: '↻';
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  z-index: 2;
+  font: 600 11px/1 "Open Sans", sans-serif;
+  color: var(--fg-on-primary-normal, #fff);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.sce-hw-range .sce-label,
+.sce-hw-start .sce-label {
+  margin: 0;
+  color: var(--text-moderate, #576275);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sce-hw-range input[type="range"] {
+  width: 100%;
+  accent-color: var(--action-primary-normal, #005eb8);
+}
+
+.sce-hw-range-val {
+  min-width: 44px;
+  color: var(--text-strong, #181c20);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.sce-hw-start .sce-select {
+  height: 34px;
+}
+
+.sce-hw-pop-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sce-hw-pop-foot .sce-btn {
+  height: 34px;
+}
+
+/* ------------------------------------------------- het blok zelf */
+
+.sce-hw-card {
+  border: 2px dashed var(--border-primary-normal, #005eb8) !important;
+  background: var(--bg-primary-weakest, #eaf4ff) !important;
+  box-shadow: none !important;
+}
+
+.sce-hw-card .titel {
+  color: var(--action-primary-strong, #004a94);
+}
+
+.sce-hw-card .locatie {
+  color: var(--text-moderate, #576275);
+  font-size: 10.5px;
+}
+
+.sce-hw-card .calendar-edit-pen {
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+@media (max-width: 720px) {
+  .sce-hw-panel {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 46vh;
+  }
+}
+
+.sce-hw-subject {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.sce-hw-subject .sce-label {
+  margin: 0;
+  color: var(--text-moderate, #576275);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sce-hw-subject .sce-input {
+  height: 34px;
+}
+
+.sce-hw-pop [data-act="hw-save"][disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------
+   De tijdkolom links in het rooster.
+
+   SOMtoday zet achter zijn eigen tijdkolom een eigen wit vlak, en dat vlak is
+   smaller dan de strook tot de eerste dag. Daardoor bleef er een randje van
+   een andere kleur naast staan: de kolom leek half afgesneden, en met een
+   thema-achtergrond of donkere modus stond er ineens een wit blok in het
+   rooster. De kolom doet nu wat de rest van het rooster doet: hij laat zien
+   wat eronder ligt — de basekleur van de pagina, je achtergrond of je foto.
+
+   `--sce-gutter` wordt door content.js gemeten (de afstand tot de eerste dag);
+   de strook ernaast krijgt dezelfde ondergrond, zodat er geen naad meer is.
+   --------------------------------------------------------------------- */
+
+/* De tijdenkolom links: geen eigen vlak meer.
+
+   Eerst schilderden we hier de paginakleur (of de foto) overheen, om de week
+   erachter af te dekken. Dat ging mis zodra je een foto-achtergrond had: die
+   kleur kenden we daar niet en dan viel de kolom terug op wit — een witte
+   strook links in je rooster, precies waar de vorige week onderdoor schuift.
+
+   Nu dekken we niets meer af, maar tekenen de buurweken niet meer buiten hun
+   eigen kolommen (zie hieronder). Wat er onder de kolom ligt — de kleur van
+   je thema, je foto, of gewoon de pagina — blijft dus zichtbaar, zonder naad
+   en zonder wit blok. */
+sl-rooster-tijden {
+  background: transparent !important;
+  box-shadow: none !important;
+  /* SOMtoday's eigen tijdkolom is smaller dan de ruimte die het rooster
+     ervoor vrijhoudt; daardoor bleef er een strook naast staan die we eerder
+     dichtschilderden. De kolom vult die ruimte nu zelf, zodat het rooster
+     links tegen de rand van het venster begint — geen strook, geen naad. */
+  width: var(--sce-gutter, 55px) !important;
+  min-width: var(--sce-gutter, 55px) !important;
+  flex: 0 0 var(--sce-gutter, 55px) !important;
+  box-sizing: border-box !important;
+}
+
+/* De buurweken schuiven onder de tijdkolom door. Op een smaller scherm zijn
+   de dagkolommen smaller dan de leskaarten, en dan stak de kaart van de
+   vórige week een centimeter rechts naast de tijdkolom uit — een stukje van
+   het vorige rooster midden in beeld. Een week tekent daarom nooit buiten
+   zijn eigen kolommen. Dat is meteen de reden dat de tijdkolom hierboven
+   doorzichtig mag zijn: er valt niets meer doorheen te zien. */
+sl-rooster-week.week {
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+/* De vorige week schuift onder de tijdkolom door, maar zijn laatste dag
+   loopt door tot precies de eerste dag van deze week. Van die dag stak er
+   dus een strook van een paar centimeter naast de tijdkolom uit — een stukje
+   van de vorige week midden in beeld. We knippen de buurweek daarom af bij
+   de tijdkolom: hij tekent niet links van de eerste dag. De strook zelf
+   blijft leeg, zodat je eigen achtergrond (kleur of foto) er gewoon te zien
+   is en er geen witte balk meer staat. */
+sl-rooster-week.week[data-position='left'] {
+  clip-path: inset(0 calc(var(--sce-gutter, 55px) + 2px) 0 0);
+}
+
+/* En de lege strook tussen de tijdkolom en de eerste dag (SOMtoday's eigen
+   tijdkolom is smaller dan de ruimte die ervoor gereserveerd is): die was
+   eerder dichtgeschilderd met de paginakleur, en werd met een foto wit. Hij
+   is nu gewoon leeg. */
+sl-rooster-weken::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--sce-gutter, 55px) + 2px);
+  background: transparent;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------
+   De knop "Toon weekend" is er niet meer (sinds 5.4). De balk gebruikt de
+   ruimte die hij vrijmaakt.
+
+   De knop verdwijnt, en de rest van de balk gebruikt de ruimte die hij
+   vrijmaakt: de linkerkant (maand, weeknummer, pijltjes, Vandaag) krijgt
+   alles wat overblijft en onze eigen knoppen blijven rechts staan. Zonder
+   deze regel hield de grid zijn halve breedte voor de lege rechterkolom
+   vast en viel er een gat midden in de balk.
+   --------------------------------------------------------------------- */
+
+html[data-sce-weekend="0"] sl-rooster-week-header .weekend-toggle,
+html[data-sce-weekend="0"] sl-rooster-week-header [data-gtm="rooster-toon-weekend-button"] {
+  display: none !important;
+}
+
+html[data-sce-weekend="0"] sl-rooster-week-header .navigation {
+  /* de rechterkolom krimpt tot wat er echt staat; de linkerkant groeit mee */
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+html[data-sce-weekend="0"] sl-rooster-week-header .container.rechts {
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* staat er rechts niets meer (bewerkmodus uit), dan neemt links alles over */
+html[data-sce-weekend="0"] sl-rooster-week-header .container.rechts:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------
+   Een tabblad dat je opent komt met een korte pop-up binnen (0,35 s,
+   ruim onder de 0,7 s die we onszelf als grens gaven). Instellingen →
+   Menu & weergave → "Animatie bij het openen" zet hem uit: dan staat
+   alles er meteen, zonder beweging.
+   --------------------------------------------------------------------- */
+
+@keyframes sce-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sce-anim-pop {
+  animation: sce-pop-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* de instelling staat op <html> (weergave.js), en de systeemvoorkeur wint
+   altijd: wie minder beweging wil, krijgt geen beweging */
+html[data-sce-anim='0'] .sce-anim-pop {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-anim-pop {
+    animation: none !important;
+  }
+}
+
+/* Huiswerkplanner: meer ademruimte, kleurpresets en een modal die altijd binnen beeld blijft. */
+.sce-hw-pop{
+  width:min(410px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  overflow-y:auto;overscroll-behavior:contain;gap:12px;padding:18px;border-radius:18px;
+  scrollbar-gutter:stable;box-shadow:0 18px 52px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.12)
+}
+.sce-hw-pop-head{min-height:32px}.sce-hw-pop-subject{font-size:17px;letter-spacing:-.02em}.sce-hw-pop-task{font-size:13px;line-height:1.5}
+.sce-hw-pop-when{padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.45}
+.sce-hw-durations{gap:7px}.sce-hw-dur{min-height:36px;min-width:56px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:650}
+.sce-hw-colors-row{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:10px}
+.sce-hw-colors{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.sce-hw-color{display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 9px;border:1px solid var(--border-neutral-normal,#cbd3dd);border-radius:999px;background:var(--bg-neutral-none,#fff);color:var(--text-normal,#334155);font:600 11px/1 system-ui,sans-serif;cursor:pointer;transition:all .15s ease}
+.sce-hw-color>span{display:block;width:13px;height:13px;border-radius:50%;background:var(--sce-hw-swatch);box-shadow:0 0 0 2px color-mix(in srgb,var(--sce-hw-swatch) 18%,transparent)}
+.sce-hw-color:hover{border-color:var(--sce-hw-swatch);transform:translateY(-1px)}.sce-hw-color.is-on{border-color:var(--sce-hw-swatch);background:color-mix(in srgb,var(--sce-hw-swatch) 10%,var(--bg-neutral-none,#fff));box-shadow:0 0 0 2px color-mix(in srgb,var(--sce-hw-swatch) 18%,transparent)}
+.sce-hw-range,.sce-hw-start{gap:10px}.sce-hw-range .sce-label,.sce-hw-start .sce-label,.sce-hw-colors-row>.sce-label{font-size:12px;font-weight:700}.sce-hw-range input[type="range"]{min-width:80px;height:24px;cursor:pointer}.sce-hw-range-val{min-width:52px;font-size:12px}.sce-hw-start .sce-select{height:40px;border-radius:11px;padding-inline:12px;font-size:14px;color-scheme:light}
+.sce-hw-repeat{grid-template-columns:38px minmax(0,1fr);gap:12px;padding:12px 13px;border-radius:14px}.sce-hw-repeat-box{width:38px;height:26px}.sce-hw-repeat-text b{font-size:13px}.sce-hw-repeat-hint{font-size:11.5px}
+.sce-hw-pop-foot{position:sticky;bottom:-18px;margin:2px -18px -18px;padding:12px 18px 16px;background:linear-gradient(transparent,var(--bg-neutral-none,#fff) 28%);border-radius:0 0 18px 18px;z-index:2}
+.sce-hw-pop-foot .sce-btn{height:40px;padding-inline:15px;border-radius:11px;font-size:13px}
+.sce-hw-card{--sce-hw-color:#4b91e8;--sce-hw-fill:color-mix(in srgb,var(--sce-hw-color) 11%,var(--bg-neutral-none,#fff));border:2px dashed var(--sce-hw-color)!important;background:var(--sce-hw-fill)!important;border-radius:10px!important}
+.sce-hw-card .titel{color:color-mix(in srgb,var(--sce-hw-color) 78%,#142238)}
+.sce-hw-card .locatie{color:var(--text-moderate,#4b5563)}
+.sce-hw-preview{border-color:var(--sce-hw-color,#4b91e8);background:color-mix(in srgb,var(--sce-hw-color,#4b91e8) 14%,var(--bg-neutral-none,#fff));color:color-mix(in srgb,var(--sce-hw-color,#4b91e8) 80%,#152238);border-radius:10px}
+/* 10–20 minuten is een compacte, leesbare chip in plaats van twee regels tekst
+   die tegen elkaar aan botsen in een dun roosterblok. */
+.sce-hw-card.sce-hw-card--compact{min-height:30px!important;overflow:visible!important;border-width:2px!important;border-radius:9px!important}
+.sce-hw-card.sce-hw-card--compact .bovenregel{display:flex!important;align-items:center!important;min-height:26px;height:100%;box-sizing:border-box;padding:2px 5px!important}
+.sce-hw-card.sce-hw-card--compact .titel{display:block!important;max-width:100%;padding-right:30px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;line-height:1.2!important}
+.sce-hw-card.sce-hw-card--compact .onderregel,.sce-hw-card.sce-hw-card--compact hmy-pill,.sce-hw-card.sce-hw-card--compact .sce-pill{display:none!important}
+.sce-hw-card.sce-hw-card--compact::after{content:attr(data-sce-hw-minutes) "m";position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:2px 5px;border-radius:6px;background:color-mix(in srgb,var(--sce-hw-color) 15%,#fff);color:var(--sce-hw-color);font:750 9px/1 system-ui,sans-serif;pointer-events:none}
+@media(max-width:560px){
+  .sce-hw-pop{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 16px);padding:14px;border-radius:16px;gap:10px}
+  .sce-hw-pop-foot{bottom:-14px;margin:0 -14px -14px;padding:10px 14px 13px}
+  .sce-hw-durations{gap:6px}.sce-hw-dur{flex:1 0 calc(25% - 8px);min-width:0;min-height:38px;padding-inline:5px}
+  .sce-hw-color{flex:0 0 auto;padding:5px 8px}.sce-hw-color small{font-size:10px}
+  .sce-hw-start{grid-template-columns:70px minmax(0,1fr)}.sce-hw-start .sce-select{min-width:0}
+}
+
+/* Vervang de vlakke grijze vlakken in de huiswerkeditor door een rustige
+   blauw-getinte oppervlakteset, passend bij de planning. */
+.sce-hw-pop{background:linear-gradient(160deg,#fff 0%,#f8fbff 100%);border:1px solid #cbd9ee;color:#1c2d46}
+.sce-hw-pop .sce-hw-pop-when{background:#eaf2ff;color:#294567;border:1px solid #d4e2f7}
+.sce-hw-pop .sce-hw-dur{background:#f4f7fc;border-color:#d5dfed;color:#445873}
+.sce-hw-pop .sce-hw-dur.is-on{background:#438ee8;border-color:#438ee8;color:#fff}
+.sce-hw-pop .sce-hw-start .sce-select{background:#edf4ff!important;border:1px solid #a9c4eb!important;color:#203d65!important;box-shadow:inset 0 1px 2px rgba(31,62,106,.05)}
+.sce-hw-pop .sce-hw-repeat{background:#eef4fc;border-color:#d1deef}
+html.dark .sce-hw-pop,html.night .sce-hw-pop,html[data-sce-dark="1"] .sce-hw-pop{background:linear-gradient(155deg,#17243a 0%,#1d2c47 100%);border-color:#405575;color:#f1f5fb}
+html.dark .sce-hw-pop .sce-hw-pop-when,html.night .sce-hw-pop .sce-hw-pop-when,html[data-sce-dark="1"] .sce-hw-pop .sce-hw-pop-when{background:#263a5a;color:#e5edfa;border-color:#3a5276}
+html.dark .sce-hw-pop .sce-hw-dur,html.night .sce-hw-pop .sce-hw-dur,html[data-sce-dark="1"] .sce-hw-pop .sce-hw-dur{background:#22334e;border-color:#425a7d;color:#d8e4f4}
+html.dark .sce-hw-pop .sce-hw-dur.is-on,html.night .sce-hw-pop .sce-hw-dur.is-on,html[data-sce-dark="1"] .sce-hw-pop .sce-hw-dur.is-on{background:#4b9af1;border-color:#4b9af1;color:#fff}
+html.dark .sce-hw-pop .sce-hw-start .sce-select,html.night .sce-hw-pop .sce-hw-start .sce-select,html[data-sce-dark="1"] .sce-hw-pop .sce-hw-start .sce-select{background:#243a59!important;border-color:#57749c!important;color:#f4f7fc!important;color-scheme:dark}
+html.dark .sce-hw-pop .sce-hw-repeat,html.night .sce-hw-pop .sce-hw-repeat,html[data-sce-dark="1"] .sce-hw-pop .sce-hw-repeat{background:#22334e;border-color:#425a7d}
+
+/* Geplande huiswerkblokken: rustige kaart zonder het oude gestippelde kader.
+   Korte blokken gebruiken een enkele regel; tijd en potlood krijgen elk hun
+   eigen plek zodat ze elkaar of de vaknaam niet meer overlappen. */
+.sce-hw-card {
+  border: 1px solid var(--sce-hw-color, #4b91e8) !important;
+  border-left: 3px solid var(--sce-hw-color, #4b91e8) !important;
+  border-radius: 8px !important;
+}
+.sce-hw-card.sce-hw-card--compact .titel {
+  padding-right: 58px !important;
+}
+.sce-hw-card.sce-hw-card--compact::after {
+  right: 27px;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--sce-hw-color) 24%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sce-hw-color) 12%, var(--bg-neutral-none, #fff));
+}
+.sce-hw-card.sce-hw-card--compact .calendar-edit-pen {
+  top: 50%;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sce-hw-color, #4b91e8);
+  box-shadow: none;
+  opacity: .62;
+}
+.sce-hw-card.sce-hw-card--compact .calendar-edit-pen svg {
+  width: 13px;
+  height: 13px;
+}
+.sce-hw-card.sce-hw-card--compact:hover .calendar-edit-pen,
+.sce-hw-card.sce-hw-card--compact:focus-within .calendar-edit-pen,
+.sce-hw-card.sce-hw-card--compact .calendar-edit-pen:hover,
+.sce-hw-card.sce-hw-card--compact .calendar-edit-pen:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--sce-hw-color) 12%, var(--bg-neutral-none, #fff));
+}

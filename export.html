@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exporteren · Som++</title>
+    <link rel="stylesheet" href="export.css" />
+  </head>
+  <body>
+    <main class="sce-ex-page">
+      <section class="sce-ex-hero">
+        <div class="sce-ex-hero-glow" aria-hidden="true"></div>
+        <div class="sce-ex-hero-inner">
+          <span class="sce-ex-badge">Exporteren</span>
+          <h1 class="sce-ex-page-title">Je SOMtoday in één bestand</h1>
+          <p class="sce-ex-page-sub" id="sub">We zetten je gegevens klaar als ZIP.</p>
+        </div>
+        <div class="sce-ex-ring" id="ring" style="--pct: 0">
+          <span class="sce-ex-ring-pct" id="pct">0%</span>
+        </div>
+      </section>
+
+      <section class="sce-ex-body">
+        <h2 class="sce-ex-step-title" id="title">Bezig…</h2>
+        <p class="sce-ex-step-sub" id="detail">Even geduld, alles gebeurt in je eigen browser.</p>
+
+        <div class="sce-ex-progress"><span id="bar"></span></div>
+
+        <ol class="sce-ex-steps" id="steps">
+          <li data-step="read">Gegevens inlezen</li>
+          <li data-step="json">JSON-bestanden maken</li>
+          <li data-step="view">Leespagina toevoegen</li>
+          <li data-step="files">Bijlagen ophalen</li>
+          <li data-step="zip">ZIP afronden en downloaden</li>
+        </ol>
+
+        <div class="sce-ex-result" id="result" hidden>
+          <h3 id="result-title"></h3>
+          <p id="result-text"></p>
+          <ul class="sce-ex-tips">
+            <li>Pak de ZIP uit.</li>
+            <li>Dubbelklik op het HTML-bestand: je leest alles terug zoals in SOMtoday.</li>
+            <li>De map <b>attachments</b> bevat alle bijlagen, de map <b>data</b> de ruwe JSON.</li>
+          </ul>
+          <button type="button" class="sce-ex-again" id="again">Nog een export</button>
+        </div>
+      </section>
+
+      <footer class="sce-ex-foot">
+        <span>Deze export blijft op jouw apparaat.</span>
+        <span id="stamp"></span>
+      </footer>
+    </main>
+
+    <script src="zip.min.js"></script>
+    <script src="export-page.js"></script>
+  </body>
+</html>

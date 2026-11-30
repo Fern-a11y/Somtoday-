@@ -1,0 +1,2047 @@
+/* =====================================================================
+   SOMtoday — stijlen voor de nieuwe instellingen-tabbladen
+
+   Achtergrond, Thema, Extra, Exporteren en Info. Alles met dezelfde
+   tokens als de rest van de instellingen, dus het schakelt mee met de
+   donkere modus en met de kleuren van je school.
+   ===================================================================== */
+
+/* --------------------------------------------------------------------- */
+/* de tabbalk van het eigen paneel                                        */
+/* --------------------------------------------------------------------- */
+
+/* Negen tabbladen passen niet op één regel. Ze wikkelen daarom in twee
+   rustige regels pillen: alles blijft zichtbaar, niets scrollt weg. */
+.sce-set-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-neutral-weak, #e4e8ec);
+  background: var(--bg-elevated-none, #fff);
+}
+
+.sce-set-tab {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 600 12.5px/1 "Open Sans", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.sce-set-tab:hover {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  background: var(--bg-neutral-weak, #e8ecef);
+  transform: translateY(-1px);
+}
+
+.sce-set-tab:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 2px;
+}
+
+.sce-set-tab.is-on {
+  color: #fff;
+  background: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 6px 14px -8px var(--action-primary-normal, #0068cc);
+}
+
+.sce-set-tab.is-on:hover {
+  color: #fff;
+  background: var(--action-primary-normal, #0068cc);
+}
+
+/* --------------------------------------------------------------------- */
+/* een blok in een nieuw tabblad                                          */
+/* --------------------------------------------------------------------- */
+
+.sce-panel {
+  padding: 4px 0 18px;
+}
+
+.sce-panel + .sce-panel {
+  border-top: 1px solid var(--border-neutral-weak, #e4e8ec);
+  padding-top: 18px;
+}
+
+.sce-panel-note {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--bg-positive-weakest, #ebf9ec);
+  color: var(--fg-on-positive-weakest, #145716);
+  font: 400 12.5px/1.4 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-panel-note:empty {
+  display: none;
+}
+
+.sce-panel-note[data-kind="error"] {
+  background: var(--bg-negative-weakest, #fdeaea);
+  color: var(--fg-on-negative-weakest, #8c1616);
+}
+
+.sce-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sce-set-empty,
+.sce-set-error {
+  margin: 8px 0;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 400 13px/1.5 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-set-error {
+  color: var(--fg-on-negative-weakest, #8c1616);
+}
+
+.sce-btn--small {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------- */
+/* formuliervelden                                                        */
+/* --------------------------------------------------------------------- */
+
+.sce-text,
+.sce-select,
+.sce-textarea {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+  border-radius: 8px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  font: 400 13px/1.4 "Open Sans", system-ui, sans-serif;
+}
+
+/* het tekstje in een leeg veld moet ook leesbaar zijn */
+.sce-text::placeholder,
+.sce-textarea::placeholder {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  opacity: 1;
+}
+
+/* .sce-select wordt ook door inject.css gestyled (dat voor de rest van de
+   pagina eerder inlaadt); binnen het paneel wint deze regel. */
+.sce-set-modal .sce-select,
+.sce-set-inline .sce-select {
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  border-color: var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+}
+
+.sce-textarea {
+  max-width: none;
+  min-height: 96px;
+  resize: vertical;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.sce-text:focus,
+.sce-select:focus,
+.sce-textarea:focus {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 1px;
+}
+
+.sce-colorfield {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sce-colorfield-picker {
+  width: 46px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.sce-colorfield-text {
+  width: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #d0d6dc));
+  border-radius: 8px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  font: 500 12.5px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  text-transform: lowercase;
+}
+
+.sce-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  cursor: pointer;
+}
+
+.sce-icon-btn:hover {
+  background: var(--bg-negative-weakest, #fdeaea);
+  color: var(--fg-on-negative-weakest, #8c1616);
+}
+
+.sce-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------- */
+/* achtergrond: bestanden                                                 */
+/* --------------------------------------------------------------------- */
+
+.sce-drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 14px;
+  padding: 16px;
+  border: 1.5px dashed var(--border-neutral-strong, #a9b3bd);
+  border-radius: 12px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sce-drop.is-over {
+  border-color: var(--action-primary-normal, #0068cc);
+  background: var(--bg-primary-weakest, #e5f3ff);
+}
+
+.sce-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-drop-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.sce-drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+  font: 400 13px/1.35 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-drop-text b {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  font-size: 13.5px;
+}
+
+.sce-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.sce-media {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 12px;
+  background: var(--bg-elevated-none, #fff);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sce-media.is-active {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 2px var(--bg-primary-weak, #d7ebff);
+}
+
+.sce-media-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-neutral-weak, #eaedf0);
+}
+
+.sce-media-thumb img,
+.sce-media-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sce-media-kind {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font: 600 10px/1.4 "Open Sans", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sce-media-missing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font-size: 20px;
+}
+
+.sce-media-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sce-media-name {
+  font: 600 12.5px/1.3 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sce-media-sub {
+  font: 400 11.5px/1.3 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-media-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sce-media-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 11.5px/1 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-media-duration .sce-set-range {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 40px;
+}
+
+.sce-media-duration .sce-set-out {
+  min-width: 30px;
+  font-size: 11.5px;
+}
+
+.sce-media-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 400 13px/1.4 "Open Sans", system-ui, sans-serif;
+}
+
+/* filters wat compacter: negen schuifjes in twee kolommen */
+.sce-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 18px;
+}
+
+.sce-filter .sce-set-slider {
+  min-width: 120px;
+}
+
+.sce-filter .sce-set-out {
+  min-width: 44px;
+}
+
+/* De labels, uitleg en de getallen naast een schuifje binnen onze eigen
+   panelen: die volgen de paneelkleuren, zodat ze in donkere modus leesbaar
+   blijven (de SOMtoday-tokens zijn daar niet altijd donker genoeg). */
+.sce-panel .sce-set-label,
+.sce-panel .sce-set-out {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-panel .sce-set-hint {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+/* --------------------------------------------------------------------- */
+/* thema's                                                                */
+/* --------------------------------------------------------------------- */
+
+.sce-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.sce-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 12px;
+  background: var(--bg-elevated-none, #fff);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sce-theme:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-neutral-strong, #a9b3bd);
+  box-shadow: 0 8px 16px -12px rgba(16, 28, 44, 0.5);
+}
+
+.sce-theme.is-active {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 2px var(--bg-primary-weak, #d7ebff);
+}
+
+/* gekozen, maar nog niet toegepast */
+.sce-theme.is-selected {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 3px var(--bg-primary-weak, #d7ebff);
+  transform: translateY(-1px);
+}
+
+/* ---- de balk met Toepassen ---- */
+.sce-theme-apply[hidden] {
+  display: none;
+}
+
+.sce-theme-apply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--action-primary-normal, #0068cc);
+  border-radius: 14px;
+  background: var(--sce-panel-soft, #f4f8fc);
+}
+
+.sce-theme-apply .sce-row-toggle {
+  margin: 0;
+}
+
+.sce-theme-apply-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sce-theme-apply-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(16, 28, 44, 0.12);
+}
+
+.sce-theme-apply-text {
+  font: 400 13px/1.4 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-theme-apply-text b {
+  font-weight: 700;
+}
+
+.sce-theme-apply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sce-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sce-theme-swatch {
+  height: 52px;
+  border-radius: 8px;
+}
+
+.sce-theme-name {
+  font: 600 12.5px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+/* --------------------------------------------------------------------- */
+/* extra                                                                  */
+/* --------------------------------------------------------------------- */
+
+.sce-nick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sce-nick-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 90px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.sce-nick-row .sce-text {
+  max-width: none;
+}
+
+.sce-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sce-avatar-preview {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--bg-primary-weak, #d7ebff) center/cover no-repeat;
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-avatar-preview svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.sce-avatar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sce-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.sce-game {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 12px;
+  background: linear-gradient(160deg, var(--bg-elevated-none, #fff), var(--bg-neutral-weakest, #f3f5f6));
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.sce-game:hover {
+  transform: translateY(-1px);
+  border-color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-game-name {
+  font: 700 13.5px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-game-hint {
+  font: 400 12px/1.35 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+/* --------------------------------------------------------------------- */
+/* exporteren                                                             */
+/* --------------------------------------------------------------------- */
+
+.sce-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.sce-export-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 14px;
+  background: var(--bg-elevated-none, #fff);
+}
+
+.sce-export-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg-primary-weak, #d7ebff);
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-export-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.sce-export-name {
+  font: 700 14px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-export-hint {
+  font: 400 12.5px/1.45 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  min-height: 54px;
+}
+
+.sce-export-history {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--sce-panel-text-soft, var(--text-moderate, #374048));
+  font: 400 12.5px/1.7 "Open Sans", system-ui, sans-serif;
+}
+
+/* --------------------------------------------------------------------- */
+/* info                                                                   */
+/* --------------------------------------------------------------------- */
+
+.sce-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sce-info-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sce-info-logo {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--sce-primary-grad, linear-gradient(135deg, #0067c2, #00a5f4));
+  color: #fff;
+}
+
+.sce-info-logo svg {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+}
+
+.sce-info-name {
+  display: flex;
+  align-items: baseline;
+  /* de twee plussen horen tegen "Som" aan te staan: "Som++" is één woord */
+  gap: 0;
+  margin: 0;
+  font: 700 18px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-info-plus {
+  margin-left: 1px;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  background: linear-gradient(115deg, #0067c2 10%, #12b6a4 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* oud: het "naam volgt"-vakje. Blijft staan voor het geval het terugkomt. */
+.sce-info-soon {
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--bg-neutral-weak, #eaedf0);
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 600 10.5px/1.5 "Open Sans", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sce-info-version {
+  margin: 4px 0 0;
+  font: 400 12.5px/1.4 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-info-text p {
+  margin: 0 0 10px;
+  font: 400 13px/1.6 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-soft, var(--text-moderate, #374048));
+}
+
+.sce-info-text a {
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-info-warn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-accent-weak, #fff4e3);
+  color: var(--fg-on-accent-weak, #4d3919);
+}
+
+.sce-info-sub {
+  margin: 4px 0 0;
+  font: 700 13px/1.2 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-info-credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-info-credits a,
+.sce-info-credit-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 99px;
+  background: var(--bg-elevated-none, #fff);
+  text-decoration: none;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.sce-info-credits a:hover {
+  border-color: var(--action-primary-normal, #0068cc);
+  transform: translateY(-1px);
+}
+
+.sce-info-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-primary-weak, #d7ebff);
+  color: var(--action-primary-normal, #0068cc);
+  font: 700 12px/1 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-info-credit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font: 400 11.5px/1.25 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-info-credit-text b {
+  font-size: 12.5px;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-info-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------- */
+/* donker en smal                                                        */
+/* --------------------------------------------------------------------- */
+
+/* In donkere modus gebruikt het paneel zijn eigen kleuren. De tokens van de
+   pagina eromheen zijn niet betrouwbaar: de een is licht, de ander donker. */
+html.dark .sce-media,
+html.dark .sce-theme,
+html.dark .sce-export-card,
+html.dark .sce-game,
+html.dark .sce-info-credits a,
+html.dark .sce-set-tabs,
+html.night .sce-media,
+html.night .sce-export-card,
+html.night .sce-game,
+html.night .sce-set-tabs {
+  border-color: var(--sce-panel-line, #3a444e);
+  background: var(--sce-panel-card, #20262c);
+}
+
+html.dark .sce-set-tabs,
+html.night .sce-set-tabs {
+  background: var(--sce-panel-bg, #1b2025);
+}
+
+html.dark .sce-media-thumb,
+html.night .sce-media-thumb {
+  background: var(--sce-panel-soft, #2a323a);
+}
+
+html.dark .sce-media-kind {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+@media screen and (max-width: 720px) {
+  .sce-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sce-nick-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'teacher del'
+      'abbr abbr'
+      'nick nick';
+  }
+
+  .sce-nick-row [data-field="teacher"] {
+    grid-area: teacher;
+  }
+
+  .sce-nick-row [data-field="abbr"] {
+    grid-area: abbr;
+  }
+
+  .sce-nick-row [data-field="nick"] {
+    grid-area: nick;
+  }
+
+  .sce-nick-row .sce-icon-btn {
+    grid-area: del;
+  }
+
+  .sce-info-name {
+    font-size: 16px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-theme,
+  .sce-game,
+  .sce-info-credits a {
+    transition: none;
+  }
+
+  .sce-theme:hover,
+  .sce-game:hover,
+  .sce-info-credits a:hover {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------- */
+/* uiterlijk: de themakaarten met hun eigen foto                          */
+/* --------------------------------------------------------------------- */
+
+.sce-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sce-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border-neutral-weak, #e4e8ec);
+  border-radius: 12px;
+  background: var(--bg-elevated-none, #fff);
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sce-theme:hover {
+  border-color: var(--action-primary-normal, #0068cc);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -16px rgb(16 28 44 / 70%);
+}
+
+.sce-theme:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 2px;
+}
+
+.sce-theme.is-active {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 2px var(--action-primary-normal, #0068cc) inset;
+}
+
+/* het thema dat nu op SOMtoday staat, en het thema dat je net koos maar nog
+   niet hebt toegepast: allebei zichtbaar, zodat je ziet wat je doet */
+.sce-theme.is-active::after {
+  content: 'In gebruik';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgb(12 22 34 / 78%);
+  color: #fff;
+  font: 600 9.5px/1.5 "Open Sans", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.sce-theme {
+  position: relative;
+}
+
+.sce-theme.is-selected {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 2px var(--action-primary-normal, #0068cc);
+}
+
+.sce-theme.is-selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--action-primary-normal, #0068cc);
+  pointer-events: none;
+}
+
+.sce-theme-swatch {
+  display: block;
+  height: 62px;
+  background: var(--bg-neutral-weak, #e8ecef);
+}
+
+.sce-theme-swatch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sce-theme-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px 8px;
+}
+
+.sce-theme-name {
+  font: 600 12px/1.25 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-theme-dots {
+  display: inline-flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.sce-theme-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 12%);
+}
+
+html.dark .sce-theme {
+  background: var(--bg-elevated-none, #20262c);
+  border-color: var(--border-neutral-normal, #3a444e);
+}
+
+/* het tabblad Uiterlijk zelf: twee blokken onder elkaar, met een streep */
+.sce-uiterlijk-themas > .sce-panel:first-child {
+  padding-top: 6px;
+}
+
+.sce-uiterlijk-bg > .sce-panel:first-child {
+  border-top: 1px solid var(--border-neutral-weak, #e4e8ec);
+  padding-top: 18px;
+}
+
+/* --------------------------------------------------------------------- */
+/* de kaarten binnen het paneel horen bij het paneel                      */
+/* --------------------------------------------------------------------- */
+
+/* Alles wat ín het instellingenpaneel staat, volgt de kleuren van het paneel
+   en niet die van SOMtoday eromheen. Anders krijg je in donkere modus of met
+   een foto op de achtergrond een kaart die de ene kleur is en tekst die de
+   andere verwacht — en dus tekst die je niet leest. */
+.sce-theme,
+.sce-media,
+.sce-export-card,
+.sce-game,
+.sce-info-credits a,
+.sce-info-credit-plain,
+.sce-nick-row,
+.sce-drop {
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  border-color: var(--sce-panel-line, var(--border-neutral-weak, #e4e8ec));
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-media-thumb,
+.sce-media-empty {
+  background: var(--sce-panel-soft, var(--bg-neutral-weak, #e8ecef));
+}
+
+.sce-media-empty {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-media-name,
+.sce-export-name,
+.sce-game-name {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-media-sub,
+.sce-export-hint,
+.sce-game-hint {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-info-credits a:hover {
+  border-color: var(--action-primary-normal, #0068cc);
+}
+
+/* de teller bij een kaart (aantal beelden, grootte) blijft leesbaar */
+.sce-media-kind {
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------- */
+/* contrast binnen het paneel: dezelfde regels, maar dan donker           */
+/* --------------------------------------------------------------------- */
+
+/* De donkere variant moet sterker zijn dan de oude regel
+   `html.dark .sce-theme { background: var(--bg-elevated-none) }` — vandaar
+   dezelfde vorm. Zo klopt de kaart ook als SOMtoday's tokens (nog) licht
+   zijn, of als de pagina in nachtmodus staat. */
+html.dark .sce-theme,
+html.dark .sce-media,
+html.dark .sce-export-card,
+html.dark .sce-game,
+html.dark .sce-info-credits a,
+html.dark .sce-info-credit-plain,
+html.dark .sce-nick-row,
+html.dark .sce-drop,
+html.night .sce-theme,
+html.night .sce-media,
+html.night .sce-export-card,
+html.night .sce-game,
+html.night .sce-info-credits a,
+html.night .sce-drop {
+  background: var(--sce-panel-card, #232a30);
+  border-color: var(--sce-panel-line, #3a444e);
+  color: var(--sce-panel-text, #f3f6f9);
+}
+
+html.dark .sce-media-thumb,
+html.night .sce-media-thumb {
+  background: var(--sce-panel-soft, #262e35);
+}
+
+html.dark .sce-media-name,
+html.dark .sce-export-name,
+html.dark .sce-game-name,
+html.night .sce-media-name,
+html.night .sce-export-name,
+html.night .sce-game-name {
+  color: var(--sce-panel-text, #f3f6f9);
+}
+
+html.dark .sce-media-sub,
+html.dark .sce-export-hint,
+html.dark .sce-game-hint,
+html.night .sce-media-sub,
+html.night .sce-export-hint,
+html.night .sce-game-hint {
+  color: var(--sce-panel-text-weak, #a8b3bd);
+}
+
+/* de tabbalk: pillen in de kleur van het paneel, niet die van de pagina */
+.sce-set-tabs {
+  background: var(--sce-panel-bg, #fff);
+}
+
+.sce-set-tab {
+  background: var(--sce-panel-soft, #f3f5f6);
+  color: var(--sce-panel-text-soft, #414b55);
+}
+
+.sce-set-tab:hover {
+  background: var(--sce-panel-line, #e8ecef);
+  color: var(--sce-panel-text, #14181d);
+}
+
+.sce-set-tab.is-on,
+.sce-set-tab.is-on:hover {
+  color: var(--fg-on-primary-normal, #fff);
+  background: var(--action-primary-normal, #0068cc);
+}
+
+/* knoppen zonder vulling binnen het paneel */
+.sce-set-modal .sce-btn--tertiary,
+.sce-set-modal .sce-btn--ghost,
+.sce-set-inline .sce-btn--tertiary {
+  color: var(--sce-panel-text, #14181d);
+  border-color: var(--sce-panel-line, #e3e8ee);
+  background: transparent;
+}
+
+.sce-set-modal .sce-btn--tertiary:hover,
+.sce-set-inline .sce-btn--tertiary:hover {
+  background: var(--sce-panel-soft, #f4f6f8);
+}
+
+/* de gele waarschuwing in Info: altijd donkere tekst op geel */
+.sce-info-warn {
+  background: var(--sce-panel-warn-bg, #fff1cc);
+  color: var(--sce-panel-warn-text, #5a3d00);
+}
+
+.sce-info-warn b {
+  color: inherit;
+}
+
+/* het kleine labeltje naast de naam */
+.sce-info-soon {
+  background: var(--sce-panel-accent-bg, #e8f0fb);
+  color: var(--sce-panel-accent-text, #0b4a99);
+}
+
+/* links binnen het paneel */
+.sce-info-text a,
+.sce-export-card a {
+  color: var(--sce-panel-link, #0b5cd5);
+}
+
+html.dark .sce-info-text a,
+html.night .sce-info-text a {
+  color: var(--sce-panel-link, #9cc4ff);
+}
+
+/* het rondje met de beginletter bij de credits */
+.sce-info-avatar {
+  background: var(--sce-panel-accent-bg, #e8f0fb);
+  color: var(--sce-panel-accent-text, #0b4a99);
+}
+
+/* --------------------------------------------------------------------- */
+/* themapacks                                                            */
+/* --------------------------------------------------------------------- */
+
+.sce-pack-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.sce-pack-tools .sce-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sce-pack-tools .sce-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.sce-pack-note {
+  margin: 6px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sce-panel-line, #dfe4ea);
+  background: var(--sce-panel-soft, #f4f7fa);
+  color: var(--sce-panel-text, #181c20);
+  font: 400 12.5px/1.5 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-pack-note[data-kind="error"] {
+  border-color: #f3c2bd;
+  background: #fdf0ee;
+  color: #8c1d18;
+}
+
+.sce-pack-note[data-kind="warn"] {
+  border-color: #f1dcb4;
+  background: #fff8ec;
+  color: #7a4a00;
+}
+
+.sce-pack-note[data-kind="busy"] {
+  border-style: dashed;
+}
+
+.sce-pack-form {
+  margin: 10px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--sce-panel-line, #e4e8ec);
+  border-radius: 14px;
+  background: var(--sce-panel-card, #fff);
+}
+
+.sce-pack-form-row {
+  margin-bottom: 10px;
+}
+
+.sce-pack-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 420px;
+}
+
+.sce-pack-field > span,
+.sce-pack-field-label {
+  font: 600 12.5px/1.4 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+}
+
+.sce-pack-field-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.sce-pack-hint {
+  margin: 10px 0 0;
+  font: 400 12px/1.55 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, #576275);
+}
+
+.sce-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.sce-pack {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sce-panel-line, #e4e8ec);
+  border-radius: 16px;
+  background: var(--sce-panel-card, #fff);
+  box-shadow: 0 1px 2px rgb(16 28 44 / 5%);
+}
+
+.sce-pack.is-applied {
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--action-primary-normal, #0068cc) 22%, transparent);
+}
+
+.sce-pack-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--sce-panel-soft, #eef2f6);
+}
+
+.sce-pack-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sce-pack-nopreview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+}
+
+.sce-pack-nopreview-mark {
+  font: 700 15px/1 "Open Sans", system-ui, sans-serif;
+  opacity: 0.9;
+}
+
+.sce-pack-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgb(12 22 34 / 72%);
+  color: #fff;
+  font: 600 10.5px/1.4 "Open Sans", system-ui, sans-serif;
+  backdrop-filter: blur(6px);
+}
+
+.sce-pack-badge svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.sce-pack-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 13px 4px;
+}
+
+.sce-pack-name {
+  margin: 0;
+  font: 700 14.5px/1.25 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text, #181c20);
+  overflow-wrap: anywhere;
+}
+
+.sce-pack-maker {
+  margin: 0;
+  font: 600 12px/1.4 "Open Sans", system-ui, sans-serif;
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-pack-meta {
+  margin: 2px 0 0;
+  font: 400 11.5px/1.45 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, #576275);
+}
+
+.sce-pack-credit {
+  margin: 2px 0 0;
+  font: 400 11px/1.45 "Open Sans", system-ui, sans-serif;
+  color: var(--sce-panel-text-weak, #576275);
+  font-style: italic;
+}
+
+.sce-pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto; /* knoppen onderaan, ook als de ene kaart meer tekst heeft */
+  padding: 8px 13px 13px;
+}
+
+.sce-pack-actions .sce-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.sce-pack-actions .sce-btn.is-danger {
+  color: #8c1d18;
+}
+
+.sce-pack-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 1px dashed var(--sce-panel-line, #d7dde3);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--sce-panel-text-weak, #576275);
+  font: 400 12.5px/1.5 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-pack-empty b {
+  color: var(--sce-panel-text, #181c20);
+  font-size: 13.5px;
+}
+
+.sce-pack-empty-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  opacity: 0.55;
+}
+
+html.dark .sce-theme-apply,
+html.night .sce-theme-apply {
+  background: var(--sce-panel-soft, #262e36);
+  border-color: var(--action-primary-normal, #4d9bf0);
+}
+
+html.dark .sce-pack,
+html.night .sce-pack {
+  border-color: var(--sce-panel-line, #3a444e);
+  background: var(--sce-panel-card, #20262c);
+}
+
+html.dark .sce-pack-form,
+html.night .sce-pack-form {
+  border-color: var(--sce-panel-line, #3a444e);
+  background: var(--sce-panel-card, #20262c);
+}
+
+html.dark .sce-pack-note,
+html.night .sce-pack-note {
+  border-color: var(--sce-panel-line, #3a444e);
+  background: var(--sce-panel-soft, #262e36);
+  color: var(--sce-panel-text, #eef2f6);
+}
+
+html.dark .sce-pack-note[data-kind="error"],
+html.night .sce-pack-note[data-kind="error"] {
+  border-color: #5a2a26;
+  background: #2b1b1a;
+  color: #ffb4ab;
+}
+
+html.dark .sce-pack-note[data-kind="warn"],
+html.night .sce-pack-note[data-kind="warn"] {
+  border-color: #4a3b22;
+  background: #2a2318;
+  color: #f4c77a;
+}
+
+html.dark .sce-pack-preview,
+html.night .sce-pack-preview {
+  background: var(--sce-panel-soft, #2a323a);
+}
+
+@media screen and (max-width: 720px) {
+  .sce-pack-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------- */
+/* Themapacks als eigen tabblad: twee grote knoppen bovenaan              */
+/* --------------------------------------------------------------------- */
+
+.sce-btn--large {
+  height: 46px;
+  padding: 0 16px;
+  font-size: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.sce-btn--large svg {
+  display: none;
+}
+
+.sce-btn--large small {
+  font: 400 11px/1.2 "Open Sans", system-ui, sans-serif;
+  opacity: 0.82;
+}
+
+.sce-pack-big-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.sce-pack-big-actions .sce-btn--large {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.sce-pack-note[data-kind="ok"] {
+  border-color: #b9e0bb;
+  background: #eefaf0;
+  color: #145716;
+}
+
+html.dark .sce-pack-note[data-kind="ok"],
+html.night .sce-pack-note[data-kind="ok"] {
+  border-color: #2f4a31;
+  background: #1c2a1d;
+  color: #a8e6ab;
+}
+
+/* --------------------------------------------------------------------- */
+/* instellingen exporteren: de aanvinklijst                              */
+/* --------------------------------------------------------------------- */
+
+.sce-io-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 2px;
+}
+
+.sce-io-head-label {
+  flex: 1 1 auto;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 600 11px/1.4 "Open Sans", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sce-io-head .sce-btn--ghost {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-io-head .sce-btn--ghost:hover {
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+.sce-io-list {
+  display: grid;
+  gap: 1px;
+  margin: 4px 0 12px;
+  border: 1px solid var(--sce-panel-line, #e4e8ec);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sce-panel-line, #e4e8ec);
+}
+
+.sce-io-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.sce-io-item:hover {
+  background: var(--sce-panel-soft, var(--bg-neutral-weakest, #f3f5f6));
+}
+
+.sce-io-box {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--action-primary-normal, #0068cc);
+  cursor: pointer;
+}
+
+.sce-io-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sce-io-name {
+  color: var(--sce-panel-text, var(--text-strong, #181c20));
+  font: 600 13px/1.35 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-io-hint {
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 400 12px/1.45 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-io-count {
+  margin: 8px 0 0;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+  font: 400 12px/1.4 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-io-count.is-warn {
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+html.dark .sce-io-list,
+html.night .sce-io-list {
+  border-color: var(--sce-panel-line, #3a444e);
+  background: var(--sce-panel-line, #3a444e);
+}
+
+html.dark .sce-io-item,
+html.night .sce-io-item {
+  background: var(--sce-panel-card, #20262c);
+}
+
+html.dark .sce-io-item:hover,
+html.night .sce-io-item:hover {
+  background: var(--sce-panel-soft, #262e36);
+}
+
+/* --------------------------------------------------------------------- */
+/* wie wat maakte: de makers van Som++ bovenaan en groot, de mensen van  */
+/* Somtoday Mod daaronder kleiner — zij bouwden de basis                  */
+/* --------------------------------------------------------------------- */
+
+.sce-info-sub--makers {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.sce-info-sub--basis {
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sce-panel-text-weak, var(--text-weak, #576275));
+}
+
+.sce-info-credits--makers a,
+.sce-info-credits--makers .sce-info-credit-plain {
+  padding: 8px 16px 8px 8px;
+  gap: 10px;
+  border-color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 1px 0 rgba(0, 104, 204, 0.12);
+}
+
+.sce-info-credits--makers .sce-info-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.sce-info-credits--makers .sce-info-credit-text {
+  font-size: 12.5px;
+}
+
+.sce-info-credits--makers .sce-info-credit-text b {
+  font-size: 14.5px;
+}
+
+/* de mensen van Somtoday Mod: een tikje kleiner en rustiger */
+.sce-info-credits--basis a,
+.sce-info-credits--basis .sce-info-credit-plain {
+  padding: 4px 10px 4px 4px;
+  gap: 6px;
+  opacity: 0.9;
+}
+
+.sce-info-credits--basis .sce-info-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.sce-info-credits--basis .sce-info-credit-text {
+  font-size: 10.5px;
+}
+
+.sce-info-credits--basis .sce-info-credit-text b {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------- cijfers ----- */
+/* De ladder, de letters en de kleuren van de cijfers. Tot 5.4.4 stonden ze
+   achter een tandwiel op de cijferpagina; sinds 5.4.5 horen ze hier, bij de
+   andere instellingen. Zelfde rijen en knoppen als de rest — en dezelfde
+   verf als het instellingenvenster (--sce-panel-*), zodat licht en donker
+   allebei kloppen. */
+
+.sce-band-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-band-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--sce-panel-line, #e3e8ee);
+  border-radius: 8px;
+  background: var(--sce-panel-card, #fff);
+}
+
+.sce-band-row[data-disabled='1'] .sce-band-dot {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+
+.sce-band-include {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  color: var(--sce-panel-text-weak, #5c6773);
+  font: var(--body-content-smallest-semi, 600 10px/1.25 'Open Sans', sans-serif);
+  white-space: nowrap;
+}
+
+.sce-band-include input {
+  accent-color: var(--action-primary-normal, #0068cc);
+}
+
+.sce-band-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sce-band-dot, var(--sce-band-voldoende, #b8860b));
+  box-shadow: 0 0 0 3px rgba(127, 140, 155, 0.16);
+}
+
+html.dark .sce-band-dot,
+html.night .sce-band-dot,
+html[data-sce-dark="1"] .sce-band-dot {
+  background: var(--sce-band-dot-dark, var(--sce-band-dot, var(--sce-band-voldoende, #b8860b)));
+}
+
+.sce-band-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sce-band-name {
+  color: var(--sce-panel-text, #14181d);
+  font: var(--body-content-small-semi, 600 13px/1.3 'Open Sans', sans-serif);
+}
+
+.sce-band-range {
+  color: var(--sce-panel-text-weak, #5c6773);
+  font: var(--body-content-smallest, 400 11.5px/1.3 'Open Sans', sans-serif);
+}
+
+.sce-band-fixed {
+  color: var(--sce-panel-text-weak, #5c6773);
+  font: var(--body-content-smallest-semi, 600 11.5px/1.3 'Open Sans', sans-serif);
+}
+
+.sce-band-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sce-panel-text-weak, #5c6773);
+  font: var(--body-content-small, 400 12px/1.3 'Open Sans', sans-serif);
+}
+
+.sce-band-input {
+  width: 64px;
+  padding: 5px 7px;
+  border: 1px solid var(--sce-panel-line, #d5dbe2);
+  border-radius: 6px;
+  background: var(--sce-panel-bg, #fff);
+  color: var(--sce-panel-text, #14181d);
+  font: var(--body-content-small-semi, 600 12.5px/1.2 'Open Sans', sans-serif);
+  text-align: right;
+}
+
+.sce-band-input:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 1px;
+}
+
+.sce-band-field--koers .sce-band-input {
+  width: 72px;
+}
+
+/* de kleurkeuze per oordeel: negen rondjes naast elkaar */
+.sce-band-color .sce-band-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.sce-band-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch, #888);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: transform 0.12s ease;
+}
+
+.sce-band-swatch:hover {
+  transform: scale(1.08);
+}
+
+.sce-band-swatch.is-on {
+  border-color: var(--sce-panel-text, #14181d);
+  box-shadow: 0 0 0 2px var(--sce-panel-card, #fff), 0 0 0 4px var(--swatch, #888);
+}
+
+.sce-band-swatch:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0068cc);
+  outline-offset: 3px;
+}
+
+/* in donkere modus de lichte variant, zodat het rondje leesbaar blijft */
+html.dark .sce-band-swatch,
+html.night .sce-band-swatch,
+html[data-sce-dark="1"] .sce-band-swatch {
+  background: var(--swatch-dark, var(--swatch, #888));
+}
+
+html.dark .sce-band-swatch.is-on,
+html.night .sce-band-swatch.is-on,
+html[data-sce-dark="1"] .sce-band-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--sce-panel-card, #232a30), 0 0 0 4px var(--swatch-dark, var(--swatch, #888));
+}
+
+/* letters en niveaus: drie groepjes met elk een eigen kop */
+.sce-band-letters {
+  margin-top: 12px;
+}
+
+.sce-band-letter-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 6px;
+}
+
+.sce-band-letter-head b {
+  color: var(--sce-panel-text, #14181d);
+  font: var(--body-content-small-semi, 600 12.5px/1.3 'Open Sans', sans-serif);
+}
+
+.sce-band-letter-head span {
+  color: var(--sce-panel-text-weak, #5c6773);
+  font: var(--body-content-smallest, 400 11.5px/1.35 'Open Sans', sans-serif);
+}
+
+.sce-band-letter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sce-band-letter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--sce-panel-line, #e3e8ee);
+  border-radius: 8px;
+  background: var(--sce-panel-card, #fff);
+}
+
+.sce-band-letter-key {
+  min-width: 22px;
+  color: var(--sce-panel-text, #14181d);
+  font: var(--body-content-small-semi, 600 12.5px/1.2 'Open Sans', sans-serif);
+  text-align: center;
+}
+
+.sce-band-letter .sce-band-input {
+  width: 58px;
+}
+
+/* Add-on manager preview: the controls are intentionally blurred and inert;
+   the availability note and GitHub link remain clear and usable. */
+.sce-addon-page { max-width: 100%; }
+.sce-addon-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 372px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--sce-panel-line, #d9e0e7);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--action-primary-normal, #1769aa) 13%, transparent), transparent 42%),
+    var(--sce-panel-soft, #f4f6f8);
+}
+.sce-addon-manager {
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  filter: blur(5px);
+  opacity: .68;
+  transform: scale(1.025);
+  pointer-events: none;
+  user-select: none;
+}
+.sce-addon-manager-head,
+.sce-addon-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--sce-panel-line, #d9e0e7);
+  border-radius: 10px;
+  background: var(--sce-panel-bg, #fff);
+  color: var(--sce-panel-text, #18212b);
+  box-shadow: 0 2px 8px rgb(18 35 52 / 5%);
+}
+.sce-addon-manager-head { justify-content: space-between; }
+.sce-addon-manager-head > div,
+.sce-addon-copy { display: grid; gap: 3px; min-width: 0; }
+.sce-addon-manager-head strong,
+.sce-addon-copy strong { font-size: 14px; font-weight: 650; }
+.sce-addon-manager-head span,
+.sce-addon-copy small { color: var(--sce-panel-text-weak, #687581); font-size: 12px; }
+.sce-addon-manager button,
+.sce-addon-manager-head button {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--sce-panel-line, #d9e0e7);
+  border-radius: 6px;
+  background: var(--sce-panel-soft, #f4f6f8);
+  color: var(--sce-panel-text-soft, #414b55);
+  font: inherit;
+}
+.sce-addon-mark {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e9f5ec;
+  color: #238144;
+  font-weight: 700;
+}
+.sce-addon-mark--blue { background: #e9f1ff; color: #2867be; }
+.sce-addon-mark--orange { background: #fff2e4; color: #c96b13; }
+.sce-addon-copy { flex: 1 1 auto; }
+.sce-addon-enabled,
+.sce-addon-disabled {
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--action-positive-normal, #238144) 13%, transparent);
+  color: var(--action-positive-normal, #238144);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sce-addon-disabled { background: var(--sce-panel-soft, #f4f6f8); color: var(--sce-panel-text-weak, #687581); }
+.sce-addon-coming {
+  position: absolute;
+  z-index: 1;
+  inset: 16px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, var(--sce-panel-line, #d9e0e7) 82%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sce-panel-bg, #fff) 86%, transparent);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 12%);
+  text-align: center;
+  backdrop-filter: blur(3px);
+}
+.sce-addon-coming-label {
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--action-primary-normal, #1769aa) 12%, transparent);
+  color: var(--action-primary-normal, #1769aa);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.sce-addon-coming h4 {
+  margin: 0;
+  color: var(--sce-panel-text, #18212b);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.sce-addon-coming p {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--sce-panel-text-weak, #687581);
+  line-height: 1.5;
+}
+.sce-addon-coming .sce-btn { margin-top: 4px; text-decoration: none; }
+
+@media (max-width: 600px) {
+  .sce-addon-stage { min-height: 400px; }
+  .sce-addon-manager { padding: 12px; }
+  .sce-addon-row { gap: 8px; padding: 10px; }
+  .sce-addon-row > button { display: none; }
+  .sce-addon-enabled, .sce-addon-disabled { display: none; }
+  .sce-addon-coming { inset: 12px; padding: 18px 14px; }
+}
+
+/* School-eigen beoordelingslabels (bijv. <2F of op weg naar 2F). */
+.sce-custom-grade-help{margin:6px 0 12px;color:var(--sce-panel-text-weak,#5c6773);font:400 12px/1.45 'Open Sans',sans-serif}
+.sce-custom-grade-help[data-kind="error"]{color:#b4232d;font-weight:650}
+.sce-custom-grade-list{display:grid;gap:8px;margin:10px 0}
+.sce-custom-grade-row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(100px,.55fr) auto auto;align-items:end;gap:10px;padding:12px;border:1px solid var(--sce-panel-line,#e3e8ee);border-radius:12px;background:var(--sce-panel-card,#fff)}
+.sce-custom-grade-label,.sce-custom-grade-value{display:grid;gap:5px;min-width:0;color:var(--sce-panel-text-weak,#5c6773);font:600 11px/1.3 'Open Sans',sans-serif}
+.sce-custom-grade-name,.sce-custom-grade-number{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid var(--sce-panel-line,#d4dce6);border-radius:8px;background:var(--sce-panel-card,#fff);color:var(--sce-panel-text,#14181d);font:600 13px/1.2 'Open Sans',sans-serif}
+.sce-custom-grade-number{max-width:100px;text-align:center;font-variant-numeric:tabular-nums}
+.sce-custom-grade-good{display:flex;align-items:center;gap:7px;min-height:38px;color:var(--sce-panel-text,#14181d);font:600 11px/1.3 'Open Sans',sans-serif;white-space:nowrap}
+.sce-custom-grade-good input{width:18px;height:18px;accent-color:#25834a}
+.sce-custom-grade-remove{white-space:nowrap}
+.sce-custom-grade-add{margin-top:3px}
+.sce-custom-grade-name:focus,.sce-custom-grade-number:focus{outline:2px solid color-mix(in srgb,var(--action-primary-normal,#1769aa) 40%,transparent);outline-offset:1px}
+@media(max-width:700px){.sce-custom-grade-row{grid-template-columns:minmax(0,1fr) minmax(86px,.4fr);gap:8px}.sce-custom-grade-good{grid-column:1}.sce-custom-grade-remove{grid-column:2;justify-self:end}}
+
+/* Cijferhulpmiddelen op Instellingen → Cijfers. */
+.sce-set-button{display:inline-flex;align-items:center;justify-content:center;margin:4px 0 12px;padding:9px 14px;border:1px solid var(--sce-panel-line,#d4dce6);border-radius:9px;background:var(--sce-panel-card,#fff);color:var(--sce-panel-text,#18212b);font:650 13px/1.25 'Open Sans',sans-serif;cursor:pointer}
+.sce-set-button:hover{border-color:var(--action-primary-normal,#1769aa);color:var(--action-primary-normal,#1769aa)}
+.sce-set-subtitle{margin:14px 0 6px;color:var(--sce-panel-text,#18212b);font:650 14px/1.35 'Open Sans',sans-serif}
+.sce-koers-settings{display:grid;gap:4px}
+
+.sce-classic-game{text-decoration:none;color:inherit}
+.sce-classic-game:focus-visible{outline:3px solid color-mix(in srgb,var(--action-primary-normal,#1769aa) 40%,transparent);outline-offset:3px}

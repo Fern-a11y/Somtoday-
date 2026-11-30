@@ -1,0 +1,865 @@
+/* =====================================================================
+   SOMtoday — Menu & weergave (stylesheet)
+
+   Waar het menu staat, wat je ziet en hoe groot de dagen in het rooster
+   zijn. Alles hangt achter de attributen die weergave.js op <html> zet,
+   dus zonder die instellingen verandert er niets aan SOMtoday.
+   ===================================================================== */
+
+/* links: een smalle rail over de hele hoogte, het menu staat onder elkaar */
+html[data-sce-menu="zij"] sl-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--safe-area-inset-left, 124px);
+  height: 100vh;
+  padding: 10px 6px;
+  box-sizing: border-box;
+  /* SOMtoday's eigen oppervlak: dus ook goed in donkere modus */
+  background-color: var(--bg-neutral-none, #fff);
+  border-right: 1px solid var(--border-neutral-weak, rgba(16, 24, 40, 0.12));
+  border-bottom: 0 !important;
+  box-shadow: 8px 0 26px -24px rgba(16, 32, 64, 0.6);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html[data-sce-menu="zij"] sl-header .menu-avatar {
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-sce-menu="zij"] sl-header sl-tab-bar {
+  /* SOMtoday zet de tabbalk zelf vast (sticky/fixed); in de rail moet hij
+     gewoon in de kolom meelopen */
+  position: static !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  height: auto !important;
+  margin-top: 14px;
+  padding: 0;
+  background: none !important;
+}
+
+html[data-sce-menu="zij"] sl-header .title,
+html[data-sce-menu="zij"] sl-header .menu-avatar {
+  flex: 0 0 auto;
+}
+
+html[data-sce-menu="zij"] sl-header .title {
+  display: none;
+}
+
+html[data-sce-menu="zij"] sl-header sl-tab-bar sl-tab-item {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 2px 0;
+}
+
+/* het item zelf moet de volle breedte van de rail nemen, anders krimpt het
+   tot de breedte van het icoontje en kan de naam nergens heen */
+html[data-sce-menu="zij"] sl-header sl-tab-bar sl-tab-item .item {
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 100%;
+  padding: 8px 2px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  font-size: 10.5px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* de namen in de rail: klein en mogen afbreken, anders valt "Studiewijzer"
+   buiten de balk */
+html[data-sce-menu="zij"] sl-header sl-tab-bar sl-tab-item .item > span,
+html[data-sce-menu="zij"] sl-header sl-tab-bar sl-tab-item span {
+  display: block;
+  width: 100%;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  font-size: 10px !important;
+  line-height: 1.12 !important;
+  text-overflow: clip !important;
+  text-align: center;
+}
+
+html[data-sce-menu="zij"] sl-header .active-border-top {
+  display: none !important;
+}
+
+html[data-sce-menu="zij"] sl-home {
+  margin-left: var(--safe-area-inset-left, 124px);
+  width: calc(100vw - var(--safe-area-inset-left, 124px));
+  display: block;
+}
+
+/* zwevend: een pilletje onderaan het scherm */
+html[data-sce-menu="zwevend"] sl-header {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  top: auto;
+  z-index: 55;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background-color: var(--bg-elevated-none, #fff);
+  border: 1px solid var(--border-neutral-weak, rgba(16, 24, 40, 0.12)) !important;
+  border-radius: 999px;
+  box-shadow: 0 22px 46px -26px rgba(16, 32, 64, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-sce-menu="zwevend"] sl-header .menu-avatar {
+  gap: 6px;
+}
+
+/* Eén pil = één kleur. SOMtoday's tabbalk tekent zijn eigen vlak (en de
+   avatar zijn eigen hover-vlak); binnen het pilletje zie je daardoor drie
+   tinten: links, midden en rechts elk anders dan de pil zelf. We halen die
+   verf eraf, zodat de pil de enige achtergrond is — net als in de rail
+   hierboven, waar de tabbalk ook `background: none` krijgt. */
+html[data-sce-menu="zwevend"] sl-header sl-tab-bar,
+html[data-sce-menu="zwevend"] sl-header sl-tab-bar:hover,
+html[data-sce-menu="zwevend"] sl-header sl-tab-item,
+html[data-sce-menu="zwevend"] sl-header sl-tab-item .item,
+html[data-sce-menu="zwevend"] sl-header > .title,
+html[data-sce-menu="zwevend"] sl-header .title,
+html[data-sce-menu="zwevend"] sl-header .menu-avatar,
+html[data-sce-menu="zwevend"] sl-header .menu-avatar:hover,
+html[data-sce-menu="zwevend"] sl-header .menu-avatar.popup-open,
+html[data-sce-menu="zwevend"] sl-header .menu-avatar .hamburger,
+html[data-sce-menu="zwevend"] sl-header .menu-avatar .hamburger:hover {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+
+/* Mini-menu gebruikt dezelfde achtergrond voor de pill én de uitgevouwen
+   tabbalk. SOMtoday's interne tab/avatarlagen mogen geen tweede tint tekenen. */
+html[data-sce-menu="mini"] sl-header sl-tab-bar,
+html[data-sce-menu="mini"] sl-header sl-tab-bar:hover,
+html[data-sce-menu="mini"] sl-header sl-tab-item,
+html[data-sce-menu="mini"] sl-header sl-tab-item:hover,
+html[data-sce-menu="mini"] sl-header sl-tab-item .item,
+html[data-sce-menu="mini"] sl-header > .title,
+html[data-sce-menu="mini"] sl-header .title,
+html[data-sce-menu="mini"] sl-header .menu-avatar,
+html[data-sce-menu="mini"] sl-header .menu-avatar:hover,
+html[data-sce-menu="mini"] sl-header .menu-avatar.popup-open,
+html[data-sce-menu="mini"] sl-header .menu-avatar .hamburger,
+html[data-sce-menu="mini"] sl-header .menu-avatar .hamburger:hover {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-sce-menu="zwevend"] sl-header .active-border-top {
+  display: none !important;
+}
+
+html[data-sce-menu="zwevend"] sl-tab-item .item {
+  border-radius: 999px;
+}
+
+html[data-sce-menu="zwevend"] sl-home {
+  padding-bottom: 96px;
+}
+
+/* SOMtoday zet zijn eigen koppen vast met `top: 64px` — precies onder de
+   menubalk. Zodra het menu een pilletje onderin of een rail links is, houdt
+   die 64px niets meer vrij: de weekkop (en in de studiewijzer de wekenkop, op
+   de cijfers de tabbladen) bleef daardoor 64px onder de bovenkant hangen, met
+   een doorzichtige strook erboven. Die strook halen we weg: alles wat aan de
+   oude menubalk hing, hangt nu aan de bovenkant van het scherm. */
+html[data-sce-menu="zwevend"] .headers-container,
+html[data-sce-menu="zwevend"] .datum-container,
+html[data-sce-menu="zwevend"] sl-dagen-header,
+html[data-sce-menu="zwevend"] sl-studiewijzer-weken-header,
+html[data-sce-menu="zwevend"] sl-studiewijzer-weken-header .header,
+html[data-sce-menu="zwevend"] .tabs,
+html[data-sce-menu="mini"] .headers-container,
+html[data-sce-menu="mini"] .datum-container,
+html[data-sce-menu="mini"] sl-dagen-header,
+html[data-sce-menu="mini"] sl-studiewijzer-weken-header,
+html[data-sce-menu="mini"] sl-studiewijzer-weken-header .header,
+html[data-sce-menu="mini"] .tabs,
+html[data-sce-menu="zij"] .headers-container,
+html[data-sce-menu="zij"] .datum-container,
+html[data-sce-menu="zij"] sl-dagen-header,
+html[data-sce-menu="zij"] sl-studiewijzer-weken-header,
+html[data-sce-menu="zij"] sl-studiewijzer-weken-header .header,
+html[data-sce-menu="zij"] .tabs {
+  top: 0 !important;
+}
+
+@media (max-width: 900px) {
+  html[data-sce-menu="zij"] sl-header {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  html[data-sce-menu="zij"] sl-header sl-tab-bar {
+    flex-direction: row !important;
+  }
+
+  html[data-sce-menu="zij"] sl-home {
+    margin-left: 0;
+    width: auto;
+  }
+}
+
+/* ---------------------------------------------- zichtbaarheid ------- */
+
+/* Menu-items verbergen: de avatar blijft (of niet, zie hieronder) */
+html[data-sce-toon-menu="0"] sl-tab-bar {
+  display: none !important;
+}
+
+/* Zwevend (Standaard): alleen avatar + hamburgermenu zichtbaar,
+   de rest klapt op hover vloeiend uit */
+/* Mini: klein pilletje (alleen avatar + hamburgermenu),
+   op hover vouwt het uit naar de volledige zwevende menu balk */
+html[data-sce-menu="mini"] sl-header {
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 55 !important;
+  display: flex !important;
+  width: auto !important;
+  min-width: unset !important;
+  max-width: 128px !important;            /* klein pilletje */
+  padding: 7px 12px !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+  transform-origin: center bottom;
+  transition:
+    max-width 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s ease,
+    box-shadow 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s ease,
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--bg-elevated-none, #fff) !important;
+  border: 1px solid var(--border-neutral-weak, rgba(16, 24, 40, 0.12)) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 14px 34px -20px rgba(16, 32, 64, 0.5) !important;
+  overflow: visible !important;
+}
+
+/* Mini onderaan (standaard) */
+html[data-sce-menu="mini"][data-sce-mini-positie="beneden"] sl-header {
+  bottom: 18px !important;
+  top: auto !important;
+}
+
+/* Mini bovenaan */
+html[data-sce-menu="mini"][data-sce-mini-positie="boven"] sl-header {
+  bottom: auto !important;
+  top: 18px !important;
+}
+
+/* Alleen de avatar blijft zichtbaar in het pilletje */
+html[data-sce-menu="mini"] sl-header > :not(.menu-avatar):not(sl-tab-bar) {
+  display: none !important;
+}
+
+html[data-sce-menu="mini"] sl-header .title,
+html[data-sce-menu="mini"] sl-header > .title {
+  display: none !important;
+}
+
+/* Avatar gecentreerd in het pilletje */
+html[data-sce-menu="mini"] sl-header .menu-avatar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-width: unset !important;
+  width: auto !important;
+  z-index: 10 !important;
+}
+
+/* Avatar uit: alleen hamburgermenu in het pilletje */
+html[data-sce-menu="mini"][data-sce-toon-avatar="0"] sl-header .menu-avatar img,
+html[data-sce-menu="mini"][data-sce-toon-avatar="0"] sl-header .menu-avatar [class*="avatar"],
+html[data-sce-menu="mini"][data-sce-toon-avatar="0"] sl-header .menu-avatar .initials {
+  display: none !important;
+}
+
+/*
+ * Mini-menu: de tabbalk blijft in de boom staan zodat openen én sluiten echt
+ * kunnen animeren. Bij muis-leave loopt de balk rustig terug naar nulbreedte;
+ * visibility wordt pas daarna uitgezet. Als je meteen terug hovert, keert de
+ * overgang soepel om in plaats van opnieuw vanaf klein te beginnen.
+ */
+html[data-sce-menu="mini"] sl-header sl-tab-bar {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(10px) scale(0.94) !important;
+  transform-origin: center center;
+  transition:
+    max-width 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.18s,
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.92s;
+}
+
+html[data-sce-menu="mini"] sl-header:hover sl-tab-bar,
+html[data-sce-menu="mini"] sl-header:focus-within sl-tab-bar {
+  max-width: calc(100vw - 120px) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+  transition:
+    max-width 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease,
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+html[data-sce-menu="mini"] sl-header sl-tab-bar sl-tab-item {
+  display: block !important;
+  flex: 0 0 auto !important;
+}
+
+html[data-sce-menu="mini"] sl-header sl-tab-bar sl-tab-item:nth-child(1) { transition-delay: 0.02s; }
+html[data-sce-menu="mini"] sl-header sl-tab-bar sl-tab-item:nth-child(2) { transition-delay: 0.05s; }
+html[data-sce-menu="mini"] sl-header sl-tab-bar sl-tab-item:nth-child(3) { transition-delay: 0.08s; }
+html[data-sce-menu="mini"] sl-header sl-tab-bar sl-tab-item:nth-child(4) { transition-delay: 0.11s; }
+
+/* Expansie met een beetje lift, een diepere schaduw en glasachtige gloed. */
+html[data-sce-menu="mini"] sl-header:hover,
+html[data-sce-menu="mini"] sl-header:focus-within {
+  max-width: calc(100vw - 24px) !important;
+  padding: 10px 16px !important;
+  transform: translateX(-50%) translateY(-5px) scale(1.025) !important;
+  background: var(--bg-elevated-none, #fff) !important;
+  border-color: var(--border-neutral-weak, rgba(16, 24, 40, 0.12)) !important;
+  box-shadow: 0 24px 54px -22px rgba(16, 32, 64, 0.68) !important;
+}
+
+/* De gekleurde gloed volgt de primaire themakleur en is los uit te zetten. */
+html[data-sce-menu="mini"][data-sce-mini-gloed="1"] sl-header:hover,
+html[data-sce-menu="mini"][data-sce-mini-gloed="1"] sl-header:focus-within {
+  border-color: color-mix(in srgb, var(--border-neutral-weak, rgba(16, 24, 40, 0.12)) 55%, var(--bg-primary-normal, #005eb8) 45%) !important;
+  box-shadow:
+    0 24px 54px -22px rgba(16, 32, 64, 0.68),
+    0 0 0 5px color-mix(in srgb, var(--bg-primary-normal, #005eb8) 16%, transparent),
+    0 0 28px color-mix(in srgb, var(--bg-primary-normal, #005eb8) 34%, transparent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sce-menu="mini"] sl-header,
+  html[data-sce-menu="mini"] sl-header sl-tab-bar {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  html[data-sce-menu="mini"] sl-header:hover,
+  html[data-sce-menu="mini"] sl-header:focus-within {
+    transform: translateX(-50%) !important;
+  }
+}
+
+/* Avatar uit: verberg de hele avatar-knop, behalve in zwevend layout
+   (daar blijft het hamburgermenu zichtbaar) */
+html[data-sce-toon-avatar="0"]:not([data-sce-menu="zwevend"]) sl-header .menu-avatar {
+  display: none !important;
+}
+
+/* Zwevend + avatar uit: verberg alleen het profielplaatje, houd het hamburgermenu */
+html[data-sce-menu="zwevend"][data-sce-toon-avatar="0"] sl-header .menu-avatar {
+  display: flex !important;
+  gap: 6px;
+}
+
+html[data-sce-menu="zwevend"][data-sce-toon-avatar="0"] sl-header .menu-avatar img,
+html[data-sce-menu="zwevend"][data-sce-toon-avatar="0"] sl-header .menu-avatar [class*="avatar"],
+html[data-sce-menu="zwevend"][data-sce-toon-avatar="0"] sl-header .menu-avatar .initials {
+  display: none !important;
+}
+
+/* De paginatitel: SOMtoday's eigen titelbalk boven de inhoud */
+html[data-sce-toon-titel="0"] sl-scrollable-title,
+html[data-sce-toon-titel="0"] sl-header .title {
+  display: none !important;
+}
+
+/* De tijdkolom van het rooster */
+html[data-sce-rooster-tijden="0"] sl-rooster-tijden {
+  display: none !important;
+}
+
+/* ---------------------------------------------- groter rooster ------ */
+
+/* SOMtoday rekent met --uur-height; die zetten we hoger, en de letters
+   van de leskaartjes groeien mee. */
+html[data-sce-rooster-groot="1"] sl-rooster .container {
+  --uur-height: 112px;
+}
+
+html[data-sce-rooster-groot="1"] sl-rooster-item {
+  --sce-rooster-schaal: 1.06;
+  font-size: 106%;
+}
+
+html[data-sce-rooster-groot="1"] sl-rooster-dag .uur {
+  border-bottom-color: rgba(16, 24, 40, 0.07);
+}
+
+/* Pauze / tussenduur: toon of verberg de duur van pauzes en tussenuren.
+   SOMtoday rendert pauzes als elementen met klasse/patroon rond pauze/break/tussen.
+   We gebruiken generieke selectors die ook werken als de exacte tagnaam verschilt. */
+html[data-sce-rooster-pauze="duur"] [class*="pauze"],
+html[data-sce-rooster-pauze="duur"] [class*="break"],
+html[data-sce-rooster-pauze="duur"] [class*="tussen"],
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="pauze"],
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="break"],
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="tussen"] {
+  display: block !important;
+}
+
+html[data-sce-rooster-pauze="uit"] [class*="pauze"],
+html[data-sce-rooster-pauze="uit"] [class*="break"],
+html[data-sce-rooster-pauze="uit"] [class*="tussen"] {
+  display: none !important;
+}
+
+/* Begin- en eindtijd van een pauze/tussenuur */
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="pauze"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="break"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="tussen"] .sce-pauze-tijden {
+  display: inline !important;
+}
+
+html[data-sce-rooster-pauze="duur"] [class*="pauze"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="duur"] [class*="break"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="duur"] [class*="tussen"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="uit"] [class*="pauze"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="uit"] [class*="break"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="uit"] [class*="tussen"] .sce-pauze-tijden {
+  display: none !important;
+}
+
+/* De generieke selectors hierboven verbergen inhoud in pauze-elementen.
+   Deze eigen labels zijn juist de duur/tijden die de leerling heeft gevraagd. */
+html[data-sce-rooster-pauze="duur"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="duur"] [class*="pauze"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="duur"] [class*="break"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="duur"] [class*="tussen"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="pauze"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="break"] .sce-pauze-tijden,
+html[data-sce-rooster-pauze="begin-eindtijd"] [class*="tussen"] .sce-pauze-tijden {
+  display: inline-block !important;
+  visibility: visible !important;
+}
+
+html[data-sce-rooster-groot="1"] sl-rooster-tijden .uur .tijd {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  html[data-sce-rooster-groot="1"] sl-rooster .container {
+    --uur-height: 96px;
+  }
+}
+
+/* =====================================================================
+   Vaste, donkere panelen
+
+   Met een foto, kleur of gradiënt achter de pagina zet de achtergrondronde
+   van 4.4.0 één stel vlakvariabelen op <html>. Alles wat SOMtoday zelf
+   tekent wordt daarmee doorschijnend — en dat is precies verkeerd voor de
+   panelen die *boven* de pagina liggen: het hamburgermenu, een keuzelijst,
+   de instellingen en de rijen van de cijfers-pagina. De lichte pagina
+   schijnt er dwars door heen, dus je leest niets meer.
+
+   Hier krijgen die panelen hun eigen, vaste donkere vlak. De kleuren komen
+   uit SOMtoday's eigen grijstabel (de donkere helft), dus het blijft
+   dezelfde familie als de rest van de site — geen eigen kleuren erbij.
+   Zonder achtergrond (en zonder doorzichtigheid) verandert er niets.
+
+   De regels staan in een @layer: de "alles doorzichtig"-regel van 4.4.0 is
+   een `!important` met veel klassen, en binnen een laag wint een
+   `!important` van een regel buiten de laag. Zo hoeven we die regel niet
+   met een langere selector te verslaan.
+   ===================================================================== */
+
+@layer sce-solid {
+  /* het vlak zelf */
+  html:is([data-sce-bg='1'], [data-sce-transparency]:not([data-sce-transparency='0']))
+    :is(
+      sl-popup,
+      sl-account-modal,
+      .cdk-overlay-pane,
+      /* het hamburgermenu, de zijbalk en de uitklapmenu's van SOMtoday: die
+         hebben geen vaste naam, dus weergave.js zet `data-sce-solid` op alles
+         wat als een doorzichtig paneel over de pagina ligt */
+      [data-sce-solid='1'],
+      sl-cijfers sl-laatste-resultaat-item,
+      sl-cijfers sl-resultaat-item,
+      sl-cijfers sl-volgende-publicatiemoment
+    ) {
+    background-color: var(--grey-140, #1d242a) !important;
+    /* de tekst erft de kleur van de lichte pagina erbuiten; die zetten we
+       hier op de lichte kant van dezelfde grijstabel */
+    color: var(--grey-10, #f3f5f6) !important;
+
+    /* en de verf erbinnen: SOMtoday's eigen variabelen, met de donkere kant
+       van zijn grijstabel — licht op donker, in plaats van donker op niets */
+    --bg-elevated-none: var(--grey-140, #1d242a);
+    --bg-elevated-weakest: var(--grey-120, #282e34);
+    --bg-elevated-weak: var(--grey-110, #2a3137);
+    --bg-neutral-none: var(--grey-130, #20262d);
+    --bg-neutral-weakest: var(--grey-120, #282e34);
+    --bg-neutral-weak: var(--grey-100, #283139);
+    --text-strong: var(--grey-0, #ffffff);
+    --text-moderate: var(--grey-10, #f3f5f6);
+    --text-weak: var(--grey-30, #e2e6e9);
+    --text-weakest: var(--grey-40, #dadfe3);
+    --fg-neutral-strong: var(--grey-0, #ffffff);
+    --fg-neutral-moderate: var(--grey-20, #eaedf0);
+    --fg-neutral-normal: var(--grey-30, #e2e6e9);
+    --fg-neutral-weak: var(--grey-40, #dadfe3);
+    --action-neutral-normal: var(--grey-10, #f3f5f6);
+    --action-neutral-strong: var(--grey-0, #ffffff);
+    --action-neutral-weak: var(--grey-40, #dadfe3);
+    --border-neutral-normal: var(--grey-90, #2e363e);
+    --border-neutral-weak: var(--grey-100, #283139);
+    --border-neutral-strong: var(--grey-60, #a7b3be);
+    --border-neutral-strongest: var(--grey-30, #e2e6e9);
+    --border-neutral-inverted: var(--grey-140, #1d242a);
+    --disabled-bg: var(--grey-110, #2a3137);
+    --disabled-fg: var(--grey-60, #a7b3be);
+    --disabled-border: var(--grey-80, #374048);
+
+    /* de cijfers zelf: op een donker vlak is het donkergroen van SOMtoday
+       niet meer te lezen — de lichte kanten van dezelfde reeks wel */
+    --onvoldoende-color: var(--red-30, #f78d78);
+    --ruimvoldoende-cijfer-color: var(--green-40, #77e77a);
+
+    /* de gekleurde tinten (een taak met een status, een afgevinkt vakje):
+       dezelfde kleur als altijd, maar gemengd met het donkere vlak in
+       plaats van met wit — anders staat er een lichtgroen blok in het
+       donkere paneel */
+    --bg-positive-weakest: color-mix(in srgb, var(--green-60, #58c05b) 24%, var(--grey-140, #1d242a));
+    --bg-negative-weakest: color-mix(in srgb, var(--red-60, #d32f0d) 26%, var(--grey-140, #1d242a));
+    --bg-warning-weak: color-mix(in srgb, var(--orange-60, #da6710) 26%, var(--grey-140, #1d242a));
+    --bg-accent-weak: color-mix(in srgb, var(--yellow-60, #e69b22) 30%, var(--grey-140, #1d242a));
+    --bg-primary-weakest: color-mix(in srgb, var(--blue-60, #0068cc) 26%, var(--grey-140, #1d242a));
+    --bg-primary-weak: color-mix(in srgb, var(--blue-60, #0068cc) 34%, var(--grey-140, #1d242a));
+    --fg-on-positive-weakest: var(--green-20, #90ea93);
+    --fg-on-negative-weakest: var(--red-20, #fab0a2);
+    --fg-on-warning-weak: var(--orange-20, #fac49a);
+    --fg-on-accent-weak: var(--yellow-20, #fcd79b);
+    --fg-on-primary-weakest: var(--blue-10, #cce6ff);
+  }
+}
+
+@layer sce-solid {
+  /* Het paneel zelf is nu dicht; staat er in SOMtoday's eigen opmaak nog een
+     halfdoorzichtige laag óp (een tweede vlak met dezelfde variabele), dan
+     trekken we die mee: alles wat binnen een dicht paneel zit, is dicht. */
+  html:is([data-sce-bg='1'], [data-sce-transparency]:not([data-sce-transparency='0'])) [data-sce-solid='1'],
+  html:is([data-sce-bg='1'], [data-sce-transparency]:not([data-sce-transparency='0'])) [data-sce-solid='1'] * {
+    --bg-neutral-none: var(--grey-140, #1d242a);
+    --bg-neutral-weakest: var(--grey-120, #282e34);
+    --bg-neutral-weak: var(--grey-100, #283139);
+    --bg-elevated-none: var(--grey-140, #1d242a);
+    --bg-elevated-weakest: var(--grey-120, #282e34);
+  }
+}
+
+/* =====================================================================
+   Sidebar rechts, menu verbergen en het lesuur van nu (5.5)
+   ===================================================================== */
+
+/* rechts: dezelfde rail als links, maar aan de andere kant */
+html[data-sce-menu="zij-rechts"] sl-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--safe-area-inset-right, 124px);
+  height: 100vh;
+  padding: 10px 6px;
+  box-sizing: border-box;
+  background-color: var(--bg-neutral-none, #fff);
+  border-left: 1px solid var(--border-neutral-weak, rgba(16, 24, 40, 0.12));
+  border-bottom: 0 !important;
+  box-shadow: -8px 0 26px -24px rgba(16, 32, 64, 0.6);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html[data-sce-menu="zij-rechts"] sl-header .menu-avatar {
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-sce-menu="zij-rechts"] sl-header sl-tab-bar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 2px;
+}
+
+html[data-sce-menu="zij-rechts"] sl-header sl-tab-bar sl-tab-item {
+  width: 100%;
+}
+
+html[data-sce-menu="zij-rechts"] sl-header .title {
+  display: none !important;
+}
+
+html[data-sce-menu="zij-rechts"] sl-home {
+  margin-right: var(--safe-area-inset-right, 124px);
+  width: calc(100vw - var(--safe-area-inset-right, 124px));
+  display: block;
+}
+
+/* Menu-items verbergen: alleen de icoontjes blijven staan, en zodra je met
+   je muis over de rail komt schuift het weer open. Alleen bij een rail. */
+html[data-sce-menu-hover="1"][data-sce-menu="zij"] sl-header sl-tab-item span,
+html[data-sce-menu-hover="1"][data-sce-menu="zij"] sl-header sl-tab-item .label,
+html[data-sce-menu-hover="1"][data-sce-menu="zij-rechts"] sl-header sl-tab-item span,
+html[data-sce-menu-hover="1"][data-sce-menu="zij-rechts"] sl-header sl-tab-item .label {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+html[data-sce-menu-hover="1"][data-sce-menu="zij"] sl-header:hover sl-tab-item span,
+html[data-sce-menu-hover="1"][data-sce-menu="zij"] sl-header:hover sl-tab-item .label,
+html[data-sce-menu-hover="1"][data-sce-menu="zij-rechts"] sl-header:hover sl-tab-item span,
+html[data-sce-menu-hover="1"][data-sce-menu="zij-rechts"] sl-header:hover sl-tab-item .label {
+  opacity: 1;
+}
+
+/* Het huidige lesuur pulseert zelf (schaal/licht), zonder een tweede kleur
+   als ring of omlijning. De JavaScript-markering wordt alleen op de dag van
+   vandaag gezet. */
+sl-rooster-item[data-sce-nu="1"] {
+  position: relative;
+  z-index: 3;
+  transform-origin: center;
+  animation: sce-nu-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sce-nu-pulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.035); filter: brightness(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  sl-rooster-item[data-sce-nu="1"] { animation: none; }
+}
+
+/* =====================================================================
+   Animaties — vloeiende overgangen door de UI heen
+   ===================================================================== */
+
+/* Fade-in voor nieuwe elementen (taken, statussen, meldingen) */
+@keyframes sce-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sce-fade-in {
+  animation: sce-fade-in 0.35s ease-out forwards;
+}
+
+/* Pulse voor notificaties en actiepunten */
+@keyframes sce-pulse {
+  0%   { transform: scale(1); opacity: 1; }
+  50%  { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.sce-pulse {
+  animation: sce-pulse 2s ease-in-out infinite;
+}
+
+/* Hover-lift voor kaarten en knoppen */
+.sce-lift {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sce-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Vloeiende statuskleur-overgang */
+.sce-status-transition {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Slide-in voor panelen en modals */
+@keyframes sce-slide-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.sce-slide-in {
+  animation: sce-slide-in 0.28s ease-out forwards;
+}
+
+/* Knop-hover met schaal */
+.sce-btn-hover {
+  transition: all 0.15s ease;
+}
+
+.sce-btn-hover:active {
+  transform: scale(0.96);
+}
+
+/* Fade-out voor verdwijnde elementen */
+@keyframes sce-fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(6px); }
+}
+
+.sce-fade-out {
+  animation: sce-fade-out 0.25s ease-in forwards;
+}
+
+/* Scale-in voor modals en popups */
+@keyframes sce-scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.sce-scale-in {
+  animation: sce-scale-in 0.2s ease-out forwards;
+}
+
+/* Bounce voor notificaties en actiepunten */
+@keyframes sce-bounce {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+.sce-bounce {
+  animation: sce-bounce 1.5s ease-in-out infinite;
+}
+
+/* Slide-in van onder naar boven voor notificaties */
+@keyframes sce-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sce-slide-up {
+  animation: sce-slide-up 0.3s ease-out forwards;
+}
+
+/* Glow-effect voor actieve elementen */
+@keyframes sce-glow {
+  0%   { box-shadow: 0 0 5px var(--sce-c-rood); }
+  50%  { box-shadow: 0 0 15px var(--sce-c-rood); }
+  100% { box-shadow: 0 0 5px var(--sce-c-rood); }
+}
+
+.sce-glow {
+  animation: sce-glow 2s ease-in-out infinite;
+}
+
+/* Status-overgang met kleur */
+.sce-status-transition {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+}
+
+
+
+/* =====================================================================
+   Toetsuren: rustige rode gloed op de leskaart zelf (geen tekstbadge)
+   ===================================================================== */
+sl-rooster-item.sce-toets-uur,
+.sce-native-card.sce-toets-uur {
+  background-color: var(--bg-negative-weakest, #fff6f4) !important;
+  border-left: 3px solid var(--action-negative-normal, #d32f0d) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--action-negative-normal, #d32f0d) 28%, transparent),
+    0 0 9px color-mix(in srgb, var(--action-negative-normal, #d32f0d) 20%, transparent) !important;
+  transition: background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+/* Duidelijker bij hover/focus, maar nog steeds binnen de kaart en niet als
+   knipperende animatie; zo blijft het rooster rustig tijdens het scrollen. */
+sl-rooster-item.sce-toets-uur:hover,
+sl-rooster-item.sce-toets-uur:focus-within,
+.sce-native-card.sce-toets-uur:hover,
+.sce-native-card.sce-toets-uur:focus-within {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--action-negative-normal, #d32f0d) 42%, transparent),
+    0 0 12px color-mix(in srgb, var(--action-negative-normal, #d32f0d) 30%, transparent) !important;
+}
+
+.sce-toets-badge { display: none !important; }
+
+/* Resizer-integratie overgenomen uit SOMtoday Mod (Jona Zwetsloot):
+   hetzelfde DOM-id en dezelfde randbediening voor beide sidebarzijden. */
+html[data-sce-menu="zij"] #mod-menu-resizer,
+html[data-sce-menu="zij-rechts"] #mod-menu-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 58;
+  width: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: transparent;
+}
+
+html[data-sce-menu="zij"] #mod-menu-resizer { right: -4px; }
+html[data-sce-menu="zij-rechts"] #mod-menu-resizer { left: -4px; }
+html[data-sce-menu="zij"] #mod-menu-resizer:hover,
+html[data-sce-menu="zij-rechts"] #mod-menu-resizer:hover,
+html[data-sce-menu="zij"] #mod-menu-resizer:focus-visible,
+html[data-sce-menu="zij-rechts"] #mod-menu-resizer:focus-visible {
+  background: color-mix(in srgb, var(--bg-primary-normal, #005eb8) 32%, transparent);
+  outline: none;
+}

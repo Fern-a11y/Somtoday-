@@ -1,0 +1,99 @@
+/* Som++ dropdowns use a stable button/listbox pair instead of the native
+   popup, which can be dismissed by SOMtoday's focus/overlay handlers. */
+.sce-dd {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  vertical-align: middle;
+}
+.sce-dd-source {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 1px !important;
+  max-width: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.sce-dd-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #cbd2da));
+  border-radius: 9px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #202a35));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+.sce-dd-trigger:hover { border-color: var(--action-primary-normal, #1769aa); }
+.sce-dd-trigger:focus-visible,
+.sce-dd-trigger.is-open {
+  outline: none;
+  border-color: var(--action-primary-normal, #1769aa);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--action-primary-normal, #1769aa) 18%, transparent);
+}
+.sce-dd-trigger:disabled { opacity: .55; cursor: not-allowed; }
+.sce-dd-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sce-dd-trigger svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .14s ease; }
+.sce-dd-trigger.is-open svg { transform: rotate(180deg); }
+.sce-dd-menu {
+  position: fixed;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  max-height: 280px;
+  padding: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sce-panel-line, var(--border-neutral-normal, #cbd2da));
+  border-radius: 11px;
+  background: var(--sce-panel-card, var(--bg-elevated-none, #fff));
+  color: var(--sce-panel-text, var(--text-strong, #202a35));
+  box-shadow: 0 12px 30px rgba(15, 25, 40, .2), 0 2px 7px rgba(15, 25, 40, .1);
+  scrollbar-width: thin;
+}
+.sce-dd-menu[hidden] { display: none !important; }
+.sce-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sce-dd-option:hover,
+.sce-dd-option:focus-visible { outline: none; background: var(--bg-neutral-weakest, #eef3f7); }
+.sce-dd-option[aria-selected="true"] { color: var(--action-primary-normal, #1769aa); font-weight: 700; }
+.sce-dd-option:disabled { opacity: .5; cursor: not-allowed; }
+html.dark .sce-dd-menu, html.night .sce-dd-menu, html[data-sce-dark="1"] .sce-dd-menu { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) {
+  .sce-dd-trigger, .sce-dd-trigger svg { transition: none; }
+}

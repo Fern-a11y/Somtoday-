@@ -1,0 +1,3409 @@
+/* =====================================================================
+   SOMtoday — Studiewijzer: de nieuwe weergave (bèta)
+
+   Links je huiswerk als kaartjes met een afscheurstrookje, rechts de
+   weekplanner, onderin de weekkeuze en de teller. Alles met SOMtoday's
+   eigen tokens (en de vier statuskleuren van studiewijzer.css), zodat
+   het meekleurt met de school en met donkere modus.
+   ===================================================================== */
+
+:root {
+  --sce-c-rood: #d32f0d;
+  --sce-c-oranje: #e2680f;
+  --sce-c-geel: #e8a400;
+  --sce-c-groen: #2f7d32;
+}
+
+html[data-sce-swui] [data-sce-swui-hide] {
+  display: none !important;
+}
+
+/* Onze weergave neemt de plek van SOMtoday's eigen lijst in. Die lijst bouwt
+   SOMtoday zelf steeds opnieuw op (elke weekwissel, elk filter, elke klik).
+   Een kenmerk op zo'n knoop raakt dan kwijt: de lijst kwam terug en stond
+   dan boven op ons paneel — vandaar het geknipper en de door elkaar lopende
+   tekst. Deze regel hangt daarom aan de vaste laag erboven (html), niet aan
+   de knopen die SOMtoday weggooit. De kop en de tabbalk blijven staan. */
+html[data-sce-swui-actief='1'] sl-studiewijzer > :not(.sce-swui):not(sl-header):not(sl-tab-bar):not(script):not(style):not(link):not(template) {
+  display: none !important;
+}
+
+/* en hetzelfde voor het geval de lijst niet direct onder sl-studiewijzer
+   hangt maar één laag dieper (een wikkel die SOMtoday eromheen zet) */
+html[data-sce-swui-actief='1'] sl-studiewijzer > .container {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+}
+
+
+/* ---------------------------------------------------------------- */
+/* onze eigen basis (SOMtoday's algemene regels blijven buiten)      */
+/* ---------------------------------------------------------------- */
+
+/* SOMtoday stylet `button`, `h2`, `p` en `ul` globaal. Onze weergave zet
+   daarom een eigen basis neer: zonder dit kregen knoppen de klassen en
+   marges van SOMtoday en liep de tekst door elkaar. `:where()` weegt niets,
+   dus elke regel hieronder wint het gewoon. */
+.sce-swui :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+
+.sce-swui :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.sce-swui :where(ul, ol) {
+  list-style: none;
+}
+
+.sce-swui :where(svg) {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* SOMtoday zet niet overal border-box; zonder dit klopt geen enkele maat */
+.sce-swui,
+.sce-swui *,
+.sce-swui *::before,
+.sce-swui *::after {
+  box-sizing: border-box;
+}
+
+.sce-swui {
+  --sce-swui-gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  color: var(--text-normal, #374048);
+  font: var(--body-content-normal-regular, 400 14px/1.5 "Open Sans", sans-serif);
+}
+
+/* SOMtoday zet nergens een globale border-box; zonder dit groeien de vakken
+   van de planner op door hun eigen rand en padding */
+.sce-swui,
+.sce-swui *,
+.sce-swui *::before,
+.sce-swui *::after {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------- kop --- */
+
+.sce-swui-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.sce-swui-h1 {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-1, 700 26px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-swui-sub {
+  margin: 4px 0 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12px/1.5 "Open Sans", sans-serif);
+}
+
+/* de teller: 4/10 */
+.sce-swui-score {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 10px 16px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.16));
+}
+
+.sce-swui-score-num {
+  color: var(--text-strong, #181c20);
+  font: var(--heading-2, 700 22px/1.1 "Open Sans", sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.sce-swui-score-label {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.3 "Open Sans", sans-serif);
+}
+
+/* ------------------------------------------------------------ kolommen - */
+
+.sce-swui-cols {
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) minmax(420px, 7fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sce-swui-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.14));
+}
+
+.sce-swui-colhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sce-swui-colhead--plan {
+  justify-content: space-between;
+}
+
+.sce-swui-h2 {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-3, 700 16px/1.3 "Open Sans", sans-serif);
+  letter-spacing: 0.01em;
+}
+
+.sce-swui-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 "Open Sans", sans-serif);
+}
+
+/* ------------------------------------------------------------- taken -- */
+
+.sce-swui-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-swui-task {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 10px 10px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #e1e5e9);
+  border-left: 3px solid var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-none, #fff);
+  transition: box-shadow 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.sce-swui-task:hover {
+  box-shadow: var(--shadow-raised-normal, 0 3px 10px rgba(56, 64, 76, 0.16));
+}
+
+/* afgevinkt: geen beschrijving, geen strookje — alleen de korte regel */
+.sce-swui-task--done {
+  grid-template-columns: minmax(0, 1fr) 26px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  background: var(--bg-elevated-weakest, #f7f9fa);
+}
+
+/* een taak die je net afvinkt slinkt rustig in elkaar */
+.sce-swui-task--justdone {
+  animation: sce-swui-done-in 0.28s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+
+@keyframes sce-swui-done-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sce-swui-task--done .sce-swui-subject {
+  color: var(--text-weak, #576275);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.sce-swui-task--done .sce-swui-type {
+  opacity: 0.7;
+}
+
+.sce-swui-doneflag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 17px;
+  padding: 0 7px 0 5px;
+  border-radius: 99px;
+  background: rgba(47, 125, 50, 0.12);
+  color: var(--sce-c-groen);
+  font: var(--body-content-smallest-semi, 600 10px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-swui-doneflag svg {
+  width: 9px;
+  height: 9px;
+  fill: currentColor;
+}
+
+.sce-swui-task[data-status="rood"] { --sce-swui-status: var(--sce-c-rood); --sce-swui-tint: rgba(211, 47, 13, 0.1); }
+.sce-swui-task[data-status="oranje"] { --sce-swui-status: var(--sce-c-oranje); --sce-swui-tint: rgba(226, 104, 15, 0.12); }
+.sce-swui-task[data-status="geel"] { --sce-swui-status: var(--sce-c-geel); --sce-swui-tint: rgba(232, 164, 0, 0.14); }
+.sce-swui-task[data-status="groen"] { --sce-swui-status: var(--sce-c-groen); --sce-swui-tint: rgba(47, 125, 50, 0.12); }
+
+/* de enige knop rechts: hij laat de kleur van de taak zien én opent het
+   kleurenmenu van SOMtoday. *Klaar* kiezen vinkt af, nog eens *Klaar* zet de
+   taak weer open — één rondje, geen twee die hetzelfde lijken te doen. */
+.sce-swui-state {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sce-swui-state:hover {
+  transform: scale(1.06);
+}
+
+.sce-swui-state:focus-visible,
+.sce-swui-pin:focus-visible,
+.sce-swui-mode:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+.sce-swui-state-ring {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+  border-radius: 50%;
+  background: var(--sce-swui-tint, transparent);
+  color: var(--fg-on-positive-normal, #fff);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease,
+    color 0.16s ease;
+}
+
+.sce-swui-state-ring svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+/* nog geen kleur: een dun, gestippeld ringetje */
+.sce-swui-task[data-status=""] .sce-swui-state-ring {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* al klaar: groen met een vinkje */
+.sce-swui-task[data-done="1"] .sce-swui-state-ring {
+  border-color: var(--sce-c-groen);
+  border-style: solid;
+  background: var(--sce-c-groen);
+}
+
+.sce-swui-task[data-done="1"] .sce-swui-state-ring svg {
+  opacity: 1;
+}
+
+.sce-swui-state:hover .sce-swui-state-ring {
+  box-shadow: 0 0 0 4px var(--sce-swui-tint, rgba(0, 0, 0, 0.06));
+}
+
+.sce-swui-state:focus-visible,
+.sce-swui-stub:focus-visible,
+.sce-swui-weekbtn:focus-visible,
+.sce-swui-planitem:focus-visible,
+.sce-swui-today:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+.sce-swui-tasktext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sce-swui-taskhead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sce-swui-subject {
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-normal-semi, 600 14px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-swui-task-delete {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -2px 0 0 2px;
+  padding: 0;
+  border: 1px solid var(--border-neutral-weak, #d9e0e7);
+  border-radius: 50%;
+  background: var(--bg-neutral-weakest, #f7f9fa);
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+  opacity: .72;
+  vertical-align: middle;
+}
+.sce-swui-task-delete svg { width: 10px; height: 10px; fill: currentColor; }
+.sce-swui-task-delete:hover,
+.sce-swui-task-delete:focus-visible {
+  border-color: var(--border-negative-normal, #c63726);
+  background: var(--bg-negative-weakest, #fff0ee);
+  color: var(--fg-negative-normal, #b42318);
+  opacity: 1;
+}
+
+.sce-swui-type {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-swui-desc--own {
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-swui-desc-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #0068cc);
+  font: var(--body-content-smallest-semi, 600 9px/1.6 "Open Sans", sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.sce-swui-desc {
+  color: var(--text-normal, #374048);
+  font: var(--body-content-small-regular, 400 12.5px/1.45 "Open Sans", sans-serif);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sce-swui-deadline {
+  display: block;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: var(--border-radius-max, 50px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  font: var(--body-content-smallest-semi, 600 10px/1.5 "Open Sans", sans-serif);
+  white-space: nowrap;
+}
+
+.sce-swui-task--done .sce-swui-deadline {
+  opacity: 0.72;
+}
+
+.sce-swui-taskmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-swui-planned {
+  font-variant-numeric: tabular-nums;
+}
+
+.sce-swui-task[data-planned="1"] .sce-swui-planned {
+  color: var(--action-primary-normal, #0068cc);
+  font-weight: 600;
+}
+
+/* ------------------------------------------- het afscheurstrookje ---- */
+
+.sce-swui-stubwrap {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+}
+
+.sce-swui-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 132px;
+  height: calc(100% - 10px);
+  min-height: 40px;
+  margin-right: 2px;
+  padding: 5px 10px 5px 16px;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  /* een velletje papier: een tint van de statuskleur met lichte vezels */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%);
+  background-color: var(--sce-swui-tint, var(--bg-neutral-weakest, #f3f5f6));
+  color: var(--text-strong, #181c20);
+  box-shadow: 0 1px 0 rgba(24, 36, 56, 0.05), 0 7px 14px -10px rgba(24, 36, 56, 0.45);
+  cursor: grab;
+  transform: rotate(-1.3deg);
+  transform-origin: left center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease,
+    opacity 0.16s ease;
+  /* de kartelrand waar je hem van het kaartje scheurt */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 96%, 4.5% 92%, 0.5% 88%, 4.5% 84%, 0.5% 80%, 4.5% 76%, 0.5% 72%,
+    4.5% 68%, 0.5% 64%, 4.5% 60%, 0.5% 56%, 4.5% 52%, 0.5% 48%, 4.5% 44%,
+    0.5% 40%, 4.5% 36%, 0.5% 32%, 4.5% 28%, 0.5% 24%, 4.5% 20%, 0.5% 16%,
+    4.5% 12%, 0.5% 8%, 4.5% 4%, 0 0
+  );
+}
+
+/* de perforatielijn: hier hoort hij af te scheuren */
+.sce-swui-stub::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 8px;
+  width: 2px;
+  background-image: radial-gradient(circle, currentColor 0 1px, transparent 1.3px);
+  background-size: 2px 5px;
+  background-repeat: repeat-y;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* een schaduwtje aan de onderkant, alsof het velletje loskomt */
+.sce-swui-stub::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: -1px;
+  left: 12px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(24, 36, 56, 0.05);
+  filter: blur(2.5px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.sce-swui-task:hover .sce-swui-stub {
+  transform: rotate(-2.4deg) translateX(1px);
+  box-shadow: 0 2px 0 rgba(24, 36, 56, 0.05), 0 12px 20px -12px rgba(24, 36, 56, 0.5);
+}
+
+.sce-swui-task:hover .sce-swui-stub::after,
+.sce-swui-stub:focus-visible::after {
+  opacity: 1;
+}
+
+.sce-swui-stub:active {
+  cursor: grabbing;
+}
+
+.sce-swui-stub:hover {
+  transform: rotate(-2.4deg) translateX(2px);
+  box-shadow: var(--shadow-raised-normal, 0 2px 8px rgba(56, 64, 76, 0.18));
+}
+
+.sce-swui-stub-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--body-content-small-semi, 600 11.5px/1.25 "Open Sans", sans-serif);
+}
+
+.sce-swui-stub-hint {
+  display: inline-flex;
+  flex: none;
+  opacity: 0.55;
+}
+
+.sce-swui-stub-hint svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.sce-swui-stub--tearing {
+  transform: rotate(-6deg) translateX(6px) scale(0.96);
+  opacity: 0.6;
+}
+
+/* het strookje dat je vasthoudt */
+.sce-swui-ghost {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 12px 0 26px;
+  border-left: 2px dashed var(--border-neutral-strong, #a9b3bd);
+  border-radius: 0 6px 6px 0;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 12px/1.2 "Open Sans", sans-serif);
+  box-shadow: 0 12px 26px rgba(24, 36, 56, 0.28);
+  transform: rotate(-4deg);
+  pointer-events: none;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 100%, 0 100%,
+    0 94%, 5% 89%, 0 84%, 5% 79%, 0 74%, 5% 69%, 0 64%,
+    5% 59%, 0 54%, 5% 49%, 0 44%, 5% 39%, 0 34%, 5% 29%,
+    0 24%, 5% 19%, 0 14%, 5% 9%, 0 4%
+  );
+}
+
+html.sce-swui-dragging,
+html.sce-swui-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.sce-swui-col--tasks {
+  min-width: 0;
+}
+
+.sce-swui-col--plan {
+  min-width: 0;
+}
+
+/* slepen voelt hetzelfde als bij de tegels: geen tekstselectie, geen
+   native touch-scroll en geen hover-effecten onder je vinger */
+.sce-swui-stub,
+.sce-swui-pin,
+.sce-swui-planitem {
+  touch-action: none;
+}
+
+.sce-swui-dragging,
+.sce-swui-dragging * {
+  user-select: none !important;
+}
+
+.sce-swui-dragging .sce-swui-stub,
+.sce-swui-dragging .sce-swui-planitem {
+  cursor: grabbing;
+}
+
+/* terwijl je sleept: geen hover-effecten op de rijen */
+.sce-swui--dragging .sce-swui-task:hover {
+  background: inherit;
+}
+
+.sce-swui--dragging .sce-swui-pin {
+  opacity: 0;
+}
+
+.sce-swui--dragging .sce-swui-cal {
+  cursor: copy;
+}
+
+/* de kop links: titel met de uitleg eronder */
+.sce-swui-brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sce-swui-top .sce-swui-score {
+  flex: none;
+}
+
+.sce-swui-pick-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------- afgerond --- */
+
+.sce-swui-h3 {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-semi, 600 12px/1.3 "Open Sans", sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sce-swui-empty {
+  margin: 6px 0 0;
+  padding: 18px 14px;
+  border: 1px dashed var(--border-neutral-normal, #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-regular, 400 12.5px/1.5 "Open Sans", sans-serif);
+  text-align: center;
+}
+
+/* --------------------------------------------------------- planner --- */
+
+.sce-swui-weeklabel {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small-semi, 600 12px/1.3 "Open Sans", sans-serif);
+  white-space: nowrap;
+}
+
+/* de planner loopt door tot onderaan het scherm: geen lege strook meer
+   onder de weekbalk. Is er meer inhoud (de avonduren), dan groeit hij mee. */
+.sce-swui-cal {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  overflow: auto;
+  min-height: max(420px, calc(100vh - 420px));
+  max-height: none;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #e1e5e9);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-none, #fff);
+}
+
+.sce-swui-cal-head,
+.sce-swui-cal-grid {
+  display: grid;
+  grid-template-columns: 58px repeat(5, minmax(96px, 1fr));
+  grid-auto-rows: minmax(58px, auto);
+}
+
+/* het raster vult de hoogte die er is: geen lege strook onder de planner */
+.sce-swui-cal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sce-swui-cal-grid {
+  flex: 1 1 auto;
+  /* `auto` + `align-content: stretch`: de uren vullen de hoogte die er is,
+     maar ze groeien niet mee als er in één uur meer dan één taak staat. Met
+     `1fr` rekte élk uur mee zodra er ergens iets bij kwam — en dan werd de
+     hele week meters hoog. */
+  grid-auto-rows: minmax(52px, auto);
+  align-content: stretch;
+}
+
+/* de avonduren: tot 22:00 kun je inplannen */
+.sce-swui-hour--avond {
+  color: var(--text-weak, #576275);
+}
+
+.sce-swui-hour--avond b {
+  font-size: 11px;
+}
+
+.sce-swui-hour--avond i {
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.sce-swui-cell--avond {
+  background: var(--bg-elevated-weakest, #f8f9fa);
+}
+
+.sce-swui-cell--avond[data-today="1"] {
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+.sce-swui-cal-grid > [data-slot="10"] {
+  border-top: 2px dashed var(--border-neutral-normal, #d0d6dc);
+}
+
+.sce-swui-cal-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-elevated-weakest, #f7f9fa);
+  border-bottom: var(--thinnest-solid-neutral-normal, 1px solid #e1e5e9);
+}
+
+.sce-swui-dayhead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name name"
+    "date count"
+    "pills pills";
+  align-content: start;
+  align-items: center;
+  column-gap: 4px;
+  padding: 7px 7px 6px;
+  border-left: var(--thinnest-solid-neutral-normal, 1px solid #eef1f3);
+  text-align: center;
+}
+
+.sce-swui-dayhead > b {
+  grid-area: name;
+}
+
+.sce-swui-dayhead > i {
+  grid-area: date;
+  justify-self: end;
+}
+
+.sce-swui-dayhead > .sce-swui-daycount {
+  grid-area: count;
+  justify-self: start;
+}
+
+.sce-swui-dayhead b {
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 12px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-swui-dayhead i {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 10.5px/1.2 "Open Sans", sans-serif);
+  font-style: normal;
+}
+
+.sce-swui-dayhead[data-today="1"] {
+  background: var(--bg-primary-weakest, #eaf4ff);
+}
+
+/* de taken, toetsen en inleveropdrachten die SOMtoday bij een dag zet:
+   een klein puntje in de kleur van het soort en het vak erachter — rustig,
+   één regel, en de tooltip vertelt de rest */
+.sce-swui-daypills {
+  grid-area: pills;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+}
+
+.sce-swui-daytask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "dot subject"
+    ". kind";
+  column-gap: 4px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 1px 4px 2px 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-smallest-semi, 600 10px/1.45 "Open Sans", sans-serif);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.sce-swui-daytask:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-swui-daytask-dot {
+  grid-area: dot;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-neutral-strong, #a9b3bd);
+}
+
+.sce-swui-daytask[data-kind="toets"] .sce-swui-daytask-dot {
+  background: var(--sce-c-rood);
+}
+
+.sce-swui-daytask[data-kind="inlever"] .sce-swui-daytask-dot {
+  background: var(--action-primary-normal, #0068cc);
+}
+
+.sce-swui-daytask-subject {
+  grid-area: subject;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong, #181c20);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* het soort staat klein onder het vak, zodat je in één oogopslag ziet of het
+   om een toets of een inleveropdracht gaat */
+.sce-swui-daytask-kind {
+  grid-area: kind;
+  overflow: hidden;
+  color: var(--text-weak, #6b7683);
+  font: var(--body-content-smallest-semi, 600 7.5px/1.2 "Open Sans", sans-serif);
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sce-swui-daytask[data-kind="toets"] .sce-swui-daytask-kind {
+  color: var(--sce-c-rood);
+}
+
+.sce-swui-daytask[data-kind="inlever"] .sce-swui-daytask-kind {
+  color: var(--action-primary-normal, #0068cc);
+}
+
+html.dark .sce-swui-daytask[data-kind="toets"] .sce-swui-daytask-kind {
+  color: #f08a7a;
+}
+
+/* Planner kaarten: leesbaar in donkerthema */
+html.dark .sce-swui-daytask {
+  background: #2a3137 !important;
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-swui-daytask-subject {
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-swui-daytask-kind {
+  color: #a9b3bd !important;
+}
+
+html.dark .sce-swui-daytask-dot {
+  background: #a9b3bd !important;
+}
+
+html.dark .sce-swui-daytask:hover {
+  background: #353e47 !important;
+}
+
+html.dark .sce-swui-daycount {
+  background: #353e47 !important;
+  color: #a9b3bd !important;
+}
+
+html.dark .sce-swui-dayhead[data-today="1"] {
+  background: #1d3a5c !important;
+  border-bottom-color: #0068cc !important;
+}
+
+html.dark .sce-swui-dayhead[data-today="1"] b {
+  color: #fff !important;
+}
+
+html.dark .sce-swui-dayhead[data-today="1"] .sce-swui-daycount {
+  background: rgba(0, 104, 204, 0.3) !important;
+  color: #fff !important;
+}
+
+html.dark .sce-swui-cell[data-today="1"] {
+  background: rgba(0, 104, 204, 0.08) !important;
+}
+
+.sce-swui-daytask[data-done="1"] .sce-swui-daytask-subject {
+  color: var(--text-weak, #576275);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.sce-swui-daytask[data-done="1"] .sce-swui-daytask-dot {
+  opacity: 0.4;
+}
+
+.sce-swui-daytask:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+.sce-swui-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-bottom: var(--thinnest-solid-neutral-weakest, 1px solid #f0f3f5);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 10.5px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-swui-hour b {
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-smallest-semi, 600 11px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-swui-hour i {
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.sce-swui-hour--head {
+  justify-content: flex-end;
+  border-left: 0;
+}
+
+.sce-swui-cell {
+  position: relative;
+  /* de hoogte komt van het raster (grid-auto-rows), niet van het vak zelf */
+  min-height: 0;
+  padding: 3px;
+  border-left: var(--thinnest-solid-neutral-normal, 1px solid #eef1f3);
+  border-bottom: var(--thinnest-solid-neutral-weakest, 1px solid #f0f3f5);
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.sce-swui-cell--over {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  box-shadow: inset 0 0 0 2px var(--border-primary-strong, #004a94);
+}
+
+.sce-swui-cell--filled {
+  background: var(--bg-neutral-weakest, #fafbfb);
+}
+
+/* twee (of meer) plannen in hetzelfde uur: dan worden de kaartjes één regel
+   hoog, zodat het uur niet opzwelt en de week onder je handen wegschuift */
+.sce-swui-cell--vol .sce-swui-planitem {
+  padding: 2px 16px 2px 5px;
+}
+
+.sce-swui-cell--vol .sce-swui-planitem-text {
+  display: none;
+}
+
+.sce-swui-cell--vol .sce-swui-planitem-sub {
+  font-size: 10.5px;
+}
+
+.sce-swui-cell--vol .sce-swui-planitem-time {
+  display: none;
+}
+
+/* "+2 meer": de rest van dit uur, zonder het uur op te rekken */
+.sce-swui-more {
+  display: block;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-neutral-weakest, #f1f4f6);
+  color: var(--text-moderate, #46505c);
+  font: var(--body-content-smallest-semi, 600 10px/1.35 "Open Sans", sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sce-swui-more:hover {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-swui-more:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 1px;
+}
+
+/* een ingepland kaartje */
+.sce-swui-planitem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 3px;
+  padding: 3px 18px 3px 6px;
+  overflow: hidden;
+  border-left: 3px solid var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+  border-radius: 4px;
+  background: var(--sce-swui-tint, var(--bg-neutral-weakest, #f3f5f6));
+  cursor: grab;
+  transition: box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.sce-swui-planitem[data-status="rood"] { --sce-swui-status: var(--sce-c-rood); --sce-swui-tint: rgba(211, 47, 13, 0.12); }
+.sce-swui-planitem[data-status="oranje"] { --sce-swui-status: var(--sce-c-oranje); --sce-swui-tint: rgba(226, 104, 15, 0.16); }
+.sce-swui-planitem[data-status="geel"] { --sce-swui-status: var(--sce-c-geel); --sce-swui-tint: rgba(232, 164, 0, 0.18); }
+.sce-swui-planitem[data-status="groen"] { --sce-swui-status: var(--sce-c-groen); --sce-swui-tint: rgba(47, 125, 50, 0.14); }
+
+.sce-swui-planitem:hover {
+  box-shadow: 0 2px 8px rgba(56, 64, 76, 0.18);
+}
+
+.sce-swui-planitem--done {
+  opacity: 0.62;
+}
+
+.sce-swui-planitem--done .sce-swui-planitem-sub {
+  text-decoration: line-through;
+}
+
+.sce-swui-planitem-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sce-swui-planitem-sub {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-smallest-semi, 600 11px/1.2 "Open Sans", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-swui-planitem-deadline {
+  flex: 0 0 auto;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(211, 47, 13, 0.12);
+  color: var(--action-negative-normal, #b42318);
+  font: 700 9px/1.35 "Open Sans", sans-serif;
+  white-space: nowrap;
+}
+
+.sce-swui-planitem-text {
+  overflow: hidden;
+  color: var(--text-normal, #374048);
+  font: var(--body-content-smallest-regular, 400 10px/1.2 "Open Sans", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-swui-planitem-x {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.sce-swui-planitem-x svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+}
+
+.sce-swui-planitem:hover .sce-swui-planitem-x,
+.sce-swui-planitem:focus-within .sce-swui-planitem-x {
+  opacity: 1;
+}
+
+.sce-swui-planitem-x:hover {
+  background: var(--bg-negative-weakest, #ffefec);
+  color: var(--action-negative-normal, #d32f0d);
+}
+
+/* het berichtje onderin ("Ingepland: …") */
+.sce-swui-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 95;
+  transform: translate(-50%, 12px);
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: #232a33;
+  color: #fff;
+  font: var(--body-content-small-semi, 600 12px/1.3 "Open Sans", sans-serif);
+  box-shadow: 0 12px 28px rgba(16, 28, 44, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sce-swui-toast--open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+html.dark .sce-swui-toast {
+  background: #eef2f6;
+  color: #141a21;
+}
+
+/* ------------------------------------------------------ weekkeuze ---- */
+
+.sce-swui-weekbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.sce-swui-weekbtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 50%;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-moderate, #374048);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.sce-swui-weekbtn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sce-swui-weekbtn:hover:not(:disabled) {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-color: var(--border-primary-strong, #004a94);
+}
+
+.sce-swui-weekbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sce-swui-weekpill[data-current="1"] {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--action-primary-normal, #0068cc);
+  box-shadow: 0 0 0 1px var(--border-primary-strong, #004a94), var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.14));
+}
+
+.sce-swui-weekpill {
+  min-width: 190px;
+  padding: 8px 18px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 99px;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-normal-semi, 600 14px/1.2 "Open Sans", sans-serif);
+  text-align: center;
+  box-shadow: var(--shadow-raised-normal, 0 1px 3px rgba(56, 64, 76, 0.14));
+}
+
+.sce-swui-today {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  font: var(--body-content-small-semi, 600 12px/1 "Open Sans", sans-serif);
+  cursor: pointer;
+}
+
+.sce-swui-today:hover {
+  background: var(--bg-primary-weak, #cfe4fb);
+}
+
+/* ================================ kleuren, modus en inplannen ========= */
+
+/* het etiket van een toets: hetzelfde rood als in de gewone lijst */
+.sce-swui-test {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--bg-negative-weakest, #ffefec);
+  color: var(--action-negative-normal, #d32f0d);
+  font: var(--body-content-smallest-semi, 600 10px/1 "Open Sans", sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* het kleurlabel naast "nog niet ingepland" */
+.sce-swui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 17px;
+  padding: 0 7px 0 6px;
+  border-radius: 99px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-smallest-semi, 600 10px/1.2 "Open Sans", sans-serif);
+}
+
+.sce-swui-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+}
+
+.sce-swui-badge[data-status="rood"] { background: rgba(211, 47, 13, 0.1); color: var(--sce-c-rood); }
+.sce-swui-badge[data-status="oranje"] { background: rgba(226, 104, 15, 0.12); color: #a84e06; }
+.sce-swui-badge[data-status="geel"] { background: rgba(232, 164, 0, 0.16); color: #8a6200; }
+.sce-swui-badge[data-status="groen"] { background: rgba(47, 125, 50, 0.12); color: var(--sce-c-groen); }
+
+html.dark .sce-swui-badge[data-status="oranje"] { color: #f2a35f; }
+html.dark .sce-swui-badge[data-status="geel"] { color: #f2c65a; }
+
+/* de balk met Modus, Inleveropdrachten en Studiemateriaal */
+.sce-swui-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  justify-self: end;
+}
+
+.sce-swui-bar[hidden] {
+  display: none;
+}
+
+/* De optionele Taak toevoegen-knop staat los van de vaste vier acties. */
+.sce-swui-bar .sce-swui-taskadder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-primary-strong, #0061c6);
+  border-radius: 99px;
+  color: var(--fg-on-primary-normal, #fff);
+  background: var(--action-primary-normal, #0061c6);
+  font: 600 12px/1 "Open Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sce-swui-bar .sce-swui-taskadder:hover,
+.sce-swui-bar .sce-swui-taskadder:focus-visible {
+  filter: brightness(0.94);
+}
+
+.sce-swui-bar .sce-swui-taskadder:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #0061c6);
+  outline-offset: 2px;
+}
+
+/* verberg de knop wanneer de instelling uit staat */
+.sce-swui[data-sce-swui-task-adder='0'] [data-act="taskadder"] {
+  display: none !important;
+}
+
+/* De drie knoppen in onze eigen balk — Kleine weergave, Inleveropdrachten en
+   Studiemateriaal. Ze zijn iets ruimer dan het oude chipje (24 px), zodat ze
+   naast de grote titel leesbaar blijven en je ze met de muis goed raakt. */
+.sce-swui-bar .sce-swui-mode {
+  height: 32px;
+  margin-left: 0;
+  padding: 0 12px;
+  gap: 7px;
+  border-radius: 99px;
+  font: 600 12px/1 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text-moderate, #374048);
+  background: var(--bg-elevated-none, #fff);
+  box-shadow: 0 1px 2px rgba(56, 64, 76, 0.08);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: max-content;
+}
+
+.sce-swui-bar .sce-swui-mode .sce-swui-mode-icon,
+.sce-swui-bar .sce-swui-mode .sce-swui-mode-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sce-swui-bar .sce-swui-mode:hover {
+  border-color: var(--border-primary-strong, #004a94);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-swui-bar .sce-swui-mode.is-on {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-swui-bar .sce-swui-mode.is-on .sce-swui-mode-icon svg {
+  fill: currentColor;
+  opacity: 1;
+}
+
+.sce-swui-bar .sce-swui-mode:focus-visible {
+  outline: 2px solid var(--action-primary-normal, #0061c6);
+  outline-offset: 2px;
+}
+
+/* op een smalle telefoon: het icoon blijft, het woord valt weg — anders
+   duwt de balk de hele kop uit elkaar */
+@media (max-width: 620px) {
+  .sce-swui-bar .sce-swui-mode {
+    padding: 0 10px;
+  }
+
+  .sce-swui-bar .sce-swui-mode > span:not(.sce-swui-mode-icon) {
+    display: none;
+  }
+}
+
+.sce-swui-mode--plain {
+  margin-left: 0;
+  padding: 0 12px;
+  color: var(--text-moderate, #374048);
+}
+
+.sce-swui-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+}
+
+.sce-swui-mode-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+
+.sce-swui-mode--plain:hover .sce-swui-mode-icon svg {
+  opacity: 1;
+}
+
+/* de knop "Modus" — dezelfde stand als de knop in SOMtoday's kop.
+   De `width` en `flex` staan hier bewust met !important: SOMtoday zet op
+   `<button>` een eigen regel (`width: 100%` met de inhoud uit elkaar), en dan
+   werd onze knop opeens over de halve pagina uitgerekt met het icoon in een
+   hoek. Zo houdt hij altijd zijn eigen maat. */
+.sce-swui-mode {
+  display: inline-flex;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  white-space: nowrap;
+  margin-left: auto;
+  padding: 0 10px 0 8px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 99px;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 "Open Sans", sans-serif);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sce-swui-mode:hover {
+  border-color: var(--border-primary-strong, #004a94);
+  color: var(--text-strong, #181c20);
+}
+
+/* de pin: taak kiezen en dan een vak aanwijzen */
+.sce-swui-pin {
+  position: absolute;
+  right: 6px;
+  bottom: -6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 50%;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.14s ease, transform 0.14s ease, background-color 0.14s ease,
+    color 0.14s ease, border-color 0.14s ease;
+}
+
+.sce-swui-pin svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  transform: rotate(20deg);
+}
+
+.sce-swui-task:hover .sce-swui-pin,
+.sce-swui-task:focus-within .sce-swui-pin,
+.sce-swui-pin[aria-pressed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.sce-swui-pin:hover,
+.sce-swui-pin[aria-pressed="true"] {
+  background: var(--action-primary-normal, #0068cc);
+  border-color: var(--action-primary-normal, #0068cc);
+  color: #fff;
+}
+
+.sce-swui-task--picked {
+  border-color: var(--border-primary-strong, #004a94);
+  box-shadow: 0 0 0 2px rgba(0, 74, 148, 0.18);
+}
+
+/* de balk die zegt wat je aan het inplannen bent */
+.sce-swui-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-primary-strong, #004a94);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  font: var(--body-content-small-regular, 400 12.5px/1.4 "Open Sans", sans-serif);
+  animation: sce-swui-slide-down 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sce-swui-pick[hidden] {
+  display: none;
+}
+
+.sce-swui-pick-x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sce-swui-pick-x svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.sce-swui-pick-x:hover {
+  background: rgba(0, 48, 94, 0.12);
+}
+
+/* ------------------------------------------------ de planner, fijner -- */
+
+/* de teller per dag, boven de kolom */
+.sce-swui-daycount {
+  margin-top: 3px;
+  padding: 1px 6px;
+  align-self: center;
+  border-radius: 99px;
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 10px/1.25 "Open Sans", sans-serif);
+  text-decoration: none;
+  font-style: normal;
+}
+
+.sce-swui-dayhead[data-today="1"] {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  border-bottom: 2px solid var(--action-primary-normal, #0068cc);
+}
+
+.sce-swui-dayhead[data-today="1"] b {
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-swui-dayhead[data-today="1"] .sce-swui-daycount {
+  background: rgba(0, 104, 204, 0.14);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+/* vandaag: een zachte kolom en een lijn bij het uur van nu */
+.sce-swui-cell[data-today="1"] {
+  background: rgba(0, 104, 204, 0.03);
+}
+
+.sce-swui-cell--now {
+  box-shadow: inset 0 2px 0 var(--action-primary-normal, #0068cc);
+}
+
+.sce-swui-cell--now::after {
+  content: "nu";
+  position: absolute;
+  top: -7px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: var(--action-primary-normal, #0068cc);
+  color: #fff;
+  font: var(--body-content-smallest-semi, 600 9px/1.4 "Open Sans", sans-serif);
+  letter-spacing: 0.04em;
+}
+
+/* inplanmodus: de vakken laten zien dat je erop kunt klikken */
+.sce-swui--picking .sce-swui-cell {
+  cursor: copy;
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 104, 204, 0.02),
+    rgba(0, 104, 204, 0.02)
+  );
+}
+
+.sce-swui--picking .sce-swui-cell:hover {
+  background: var(--bg-primary-weakest, #eaf4ff);
+  box-shadow: inset 0 0 0 1px var(--border-primary-strong, #004a94);
+}
+
+.sce-swui-cell--nudge {
+  animation: sce-swui-nudge 0.4s ease;
+}
+
+.sce-swui-cell--drop {
+  animation: sce-swui-drop 0.42s ease;
+}
+
+/* de tijd op een gepland kaartje */
+.sce-swui-planitem-time {
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 9px/1.15 "Open Sans", sans-serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------ animaties ----------- */
+
+/* nieuwe rijen komen binnengeschoven, met een kleine vertraging per rij */
+@keyframes sce-swui-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sce-swui-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(4px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sce-swui-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sce-swui-nudge {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-3px); }
+  60% { transform: translateX(3px); }
+}
+
+@keyframes sce-swui-drop {
+  0% { box-shadow: inset 0 0 0 2px var(--action-primary-normal, #0068cc); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+@keyframes sce-swui-wobble {
+  0%, 100% { transform: rotate(calc(-4deg + var(--tilt, 0deg))); }
+  50% { transform: rotate(calc(-2deg + var(--tilt, 0deg))); }
+}
+
+.sce-swui-task--in {
+  animation: sce-swui-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+.sce-swui-planitem--new {
+  animation: sce-swui-pop 0.34s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+
+.sce-swui-score-num {
+  transition: color 0.24s ease;
+}
+
+.sce-swui-score[data-state="klaar"] .sce-swui-score-num {
+  color: var(--sce-c-groen);
+}
+
+/* de kalender schuift bij een weekwissel */
+.sce-swui-cal[data-slide="next"] .sce-swui-cal-body {
+  animation: sce-swui-slide-next 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sce-swui-cal[data-slide="prev"] .sce-swui-cal-body {
+  animation: sce-swui-slide-prev 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sce-swui-slide-next {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sce-swui-slide-prev {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* het strookje in je hand wiebelt mee */
+.sce-swui-ghost {
+  animation: sce-swui-wobble 0.9s ease-in-out infinite;
+}
+
+.sce-swui-ghost .sce-swui-stub-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-swui-ghost .sce-swui-stub-hint {
+  display: none;
+}
+
+.sce-swui-ghost--drop {
+  animation: none;
+  opacity: 0;
+  transform: scale(0.9) rotate(0);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sce-swui-planitem {
+  transition: box-shadow 0.14s ease, transform 0.14s ease, opacity 0.14s ease;
+}
+
+.sce-swui-planitem:hover {
+  transform: translateY(-1px);
+}
+
+.sce-swui-cell--over {
+  transform: none;
+}
+
+.sce-swui-cell--over {
+  animation: sce-swui-drop-target 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes sce-swui-drop-target {
+  from { box-shadow: inset 0 0 0 2px var(--border-primary-strong, #004a94); }
+  to { box-shadow: inset 0 0 0 3px var(--action-primary-normal, #0068cc); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-swui,
+  .sce-swui * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------------------------------------------- responsief - */
+
+@media (max-width: 1180px) {
+  .sce-swui-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sce-swui-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .sce-swui-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .sce-swui-cal {
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .sce-swui {
+    padding: 14px 12px 30px;
+  }
+
+  .sce-swui-cal-head,
+  .sce-swui-cal-grid {
+    grid-template-columns: 44px repeat(5, minmax(70px, 1fr));
+  }
+
+  /* één knop per rij: de tekst en rechts het statusrondje; het strookje
+     zakt naar een eigen regel over de volle breedte */
+  .sce-swui-task,
+  .sce-swui-task--done {
+    /* icoon, tekst, status — het icoon is er sinds 5.4 en hoort ook hier
+       in de eerste kolom, anders belandde de tekst weer in de smalle baan */
+    grid-template-columns: 22px minmax(0, 1fr) 24px;
+    row-gap: 6px;
+    padding-right: 8px;
+  }
+
+  .sce-swui-state {
+    grid-column: 3;
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-swui,
+  .sce-swui * {
+    transition-duration: 0.01ms !important;
+  }
+
+  .sce-swui-ghost {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------- beweging (ronde 20) ------ */
+
+/* het dashboard zelf komt rustig binnen */
+/* `backwards` (en niet `both`): een animatie die blijft hangen zet een
+   `transform` op de hele weergave, en dan gaat `position: fixed` binnenin
+   rekenen vanaf dìe doos in plaats van vanaf het venster — het strookje dat
+   je sleept hing daardoor centimeters onder je muis. */
+.sce-swui--in {
+  animation: sce-swui-page-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes sce-swui-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* rijen wiegen zachtjes omhoog onder je muis */
+.sce-swui-task {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease,
+    background-color 0.2s ease;
+}
+
+.sce-swui-task:hover {
+  transform: translateY(-1px);
+}
+
+/* het statusrondje springt op als je een kleur kiest of afvinkt */
+.sce-swui-state--pop .sce-swui-state-ring {
+  animation: sce-swui-ring-pop 0.52s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes sce-swui-ring-pop {
+  0% { transform: scale(0.72); }
+  45% { transform: scale(1.22); box-shadow: 0 0 0 6px var(--sce-swui-tint, rgba(0, 0, 0, 0.05)); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+/* je eigen notitie licht even op als hij de beschrijving overneemt */
+.sce-swui-desc--flash {
+  animation: sce-swui-note-flash 0.5s ease;
+}
+
+@keyframes sce-swui-note-flash {
+  0% { background-color: color-mix(in srgb, var(--action-primary-normal, #0068cc) 16%, transparent); }
+  100% { background-color: transparent; }
+}
+
+/* de kalender bij een nieuwe week: de dagkoppen en de dagtaken komen na
+   elkaar binnen, en de avondrijen schuiven zachtjes mee */
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead {
+  animation: sce-swui-slide-down 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead:nth-child(2) { animation-delay: 30ms; }
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead:nth-child(3) { animation-delay: 60ms; }
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead:nth-child(4) { animation-delay: 90ms; }
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead:nth-child(5) { animation-delay: 120ms; }
+.sce-swui-cal[data-fresh="1"] .sce-swui-dayhead:nth-child(6) { animation-delay: 150ms; }
+
+.sce-swui-cal[data-fresh="1"] .sce-swui-daytask {
+  animation: sce-swui-pop 0.34s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--p, 0) * 45ms);
+}
+
+.sce-swui-cal[data-fresh="1"] .sce-swui-hour--avond {
+  animation: sce-swui-slide-down 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(200ms + var(--a, 0) * 40ms);
+}
+
+/* dagtaken wiegen op onder je cursor */
+.sce-swui-daytask {
+  transition: background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sce-swui-daytask:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(56, 64, 76, 0.14);
+}
+
+/* vakken lichten zacht op */
+.sce-swui-cell {
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sce-swui-cell:hover {
+  background: color-mix(in srgb, var(--action-primary-normal, #0068cc) 5%, transparent);
+}
+
+/* geplande kaartjes kantelen een tikje als je ze optilt */
+.sce-swui-planitem:hover {
+  transform: translateY(-2px) rotate(-0.4deg);
+  box-shadow: 0 6px 14px rgba(56, 64, 76, 0.2);
+}
+
+.sce-swui-planitem {
+  transition: box-shadow 0.16s ease, transform 0.16s ease, opacity 0.14s ease;
+}
+
+/* de knoppen in de balk en de weekswitcher drukken in */
+.sce-swui-mode,
+.sce-swui-daybtn,
+.sce-swui-weekbtn,
+.sce-swui-today,
+
+.sce-swui-mode:hover,
+.sce-swui-daybtn:hover,
+.sce-swui-weekbtn:hover,
+.sce-swui-today:hover,
+
+.sce-swui-mode:active,
+.sce-swui-daybtn:active,
+.sce-swui-weekbtn:active,
+.sce-swui-today:active,
+
+/* de gekozen week licht even op als je wisselt */
+.sce-swui-weekpill[data-current="1"] {
+  animation: sce-swui-pillGlow 0.7s ease;
+}
+
+@keyframes sce-swui-pillGlow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--action-primary-normal, #0068cc) 45%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+/* de melding onderaan plopt erin */
+.sce-swui-toast--open {
+  animation: sce-swui-toast-in 0.3s cubic-bezier(0.2, 1.15, 0.3, 1) both;
+}
+
+/* eigen keyframes (en niet `sce-swui-pop`): die zet `transform: none` en dan
+   verschoof het berichtje naar rechts omdat het zijn `translate(-50%)` kwijt
+   was */
+@keyframes sce-swui-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* het strookje tuit onder je cursor een tikje op */
+.sce-swui-stub {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.sce-swui-stub:hover {
+  transform: translateY(-1px) rotate(-0.6deg);
+  box-shadow: 0 4px 10px rgba(56, 64, 76, 0.16);
+}
+
+/* het rondje achter de teller ademt als je bijna klaar bent */
+.sce-swui-score[data-state="klaar"] .sce-swui-score-num {
+  animation: sce-swui-score-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes sce-swui-score-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* de vertraging per dagtaak en per avondrij */
+.sce-swui-daypills .sce-swui-daytask:nth-child(2) { --p: 1; }
+.sce-swui-daypills .sce-swui-daytask:nth-child(3) { --p: 2; }
+.sce-swui-daypills .sce-swui-daytask:nth-child(4) { --p: 3; }
+.sce-swui-daypills .sce-swui-daytask:nth-child(5) { --p: 4; }
+.sce-swui-daypills .sce-swui-daytask:nth-child(6) { --p: 5; }
+
+.sce-swui-hour--avond[data-slot="11"] { --a: 1; }
+.sce-swui-hour--avond[data-slot="12"] { --a: 2; }
+.sce-swui-hour--avond[data-slot="13"] { --a: 3; }
+.sce-swui-hour--avond[data-slot="14"] { --a: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-swui--in,
+  .sce-swui-task,
+  .sce-swui-planitem,
+  .sce-swui-daytask,
+  .sce-swui-stub,
+  .sce-swui-state,
+  .sce-swui-mode,
+  .sce-swui-daybtn,
+  .sce-swui-weekbtn,
+  .sce-swui-today {
+    transition: none !important;
+  }
+
+  .sce-swui--in,
+  .sce-swui-state--pop .sce-swui-state-ring,
+  .sce-swui-desc--flash,
+  .sce-swui-toast--open,
+  .sce-swui-cal[data-fresh="1"] .sce-swui-dayhead,
+  .sce-swui-cal[data-fresh="1"] .sce-swui-daytask,
+  .sce-swui-cal[data-fresh="1"] .sce-swui-hour--avond,
+  .sce-swui-weekpill[data-current="1"],
+  .sce-swui-score[data-state="klaar"] .sce-swui-score-num {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Kleine weergave (Instellingen → Studiewijzer → Kleine weergave)
+
+   De kaartjes in de nieuwe weergave worden lager: geen beschrijving onder
+   de taak en iets minder lucht. De titel blijft één regel.
+   --------------------------------------------------------------------- */
+
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-task {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  gap: 8px;
+}
+
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-tasktext {
+  gap: 0;
+}
+
+/* de titel op één regel: de rest van de kop (dag, type) valt af met … */
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-taskhead {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-desc {
+  display: none;
+}
+
+.sce-swui[data-sce-swui-compact='1'] .sce-swui-desc--own {
+  display: inline;
+}
+
+/* de knop "Klein" in de balk van de nieuwe weergave: hij hoort bij de andere
+   twee knoppen, en licht op als de kleine weergave aan staat */
+.sce-swui-mode[data-act='compact'] {
+  margin-left: 0;
+}
+
+.sce-swui-mode[data-act='compact'].is-on {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+}
+
+.sce-swui-mode[data-act='compact'].is-on .sce-swui-mode-icon svg {
+  fill: currentColor;
+}
+
+.sce-swui-mode[data-act='compact'] .sce-swui-mode-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+/* =====================================================================
+   Nieuw 2 — losse kaartjes, twee naast elkaar
+
+   Dezelfde weergave als de bèta, met één verschil in de takenlijst: geen
+   afscheurstrookjes meer. De kaartjes zijn half zo breed (twee naast
+   elkaar), en de hele kaart is het handvat: die sleep je naar de
+   weekplanner. Zo passen er veel meer taken op één scherm en hoef je nooit
+   meer een klein strookje te mikken.
+
+   Alles hangt aan `data-sce-swui-layout`, dat studiewijzer-ui.js op de
+   sectie zet zodra je in de instellingen van weergave wisselt.
+   ===================================================================== */
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-tasks {
+  display: grid;
+  grid-template-columns: repeat(var(--sce-swui-columns, 2), minmax(0, 1fr));
+  gap: 8px;
+  /* kaartjes in dezelfde rij even hoog, maar niet hoger dan hun inhoud:
+     met een vaste hoogte bleef er onder elk kaartje een lege strook staan */
+  align-items: stretch;
+  align-content: start;
+}
+
+/* De keuze Enkele kolom moet ook in Nieuw 2 de dynamische variabele
+   overschrijven; zo kan geen oudere tweekolomsregel de standaard terugzetten. */
+.sce-swui[data-sce-swui-layout='cards2'][data-kolommen='1'] .sce-swui-tasks {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* de kaart zelf: smaller, compacter, en met een handje als je erboven hangt.
+   Elke kaart heeft dezelfde hoogte — ook als de ene taak een lange
+   beschrijving heeft en de andere geen. De inhoud krimpt mee (drie regels
+   beschrijving hooguit, de rest valt weg), zodat het raster rustig blijft. */
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task {
+  /* drie kolommen: het huisje, de tekst en rechts de statusknop. Stond hier
+     `minmax(0, 1fr) 22px`, dan schoof de tekst naar de smalle statuskolom
+     (22 px breed, dus "a…") en zakte de status naar de rij eronder. */
+  grid-template-columns: 22px minmax(0, 1fr) 22px;
+  gap: 6px;
+  align-items: start;
+  height: auto;
+  min-height: 86px;
+  padding: 9px 7px 9px 8px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-tasktext {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* de kop staat altijd boven elkaar: het vak op de eerste regel, de week en
+   het soort eronder. Zo springt de opmaak niet meer per kaart. */
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-taskhead {
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* afgevinkt: korter, maar onderling net zo groot als elkaar */
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task--done {
+  grid-template-columns: 22px minmax(0, 1fr) 22px;
+  height: 65px;
+  min-height: 65px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* op een afgevinkte kaart staat het vak weer naast de week (één regel), zo
+   past alles binnen de kortere kaart */
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task--done .sce-swui-taskhead {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task--done .sce-swui-subject {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task--done .sce-swui-type {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task--done .sce-swui-tasktext {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------------
+   Nieuw 2 + Klein
+
+   In de gewone (bèta) weergave werd de kaart met de kleine weergave lager
+   omdat de inhoud de hoogte bepaalde. Nieuw 2 zet de hoogte vast (106 px,
+   afgevinkt 64 px) — en dan gebeurde er niets: de beschrijving verdween,
+   maar de kaart bleef even groot. Hier krijgt de kleine weergave in Nieuw 2
+   daarom eigen maten: een korte kaart met alleen het vak, de week en het
+   soort. Open kaarten onderling gelijk, afgevinkte kaarten onderling gelijk.
+   --------------------------------------------------------------------- */
+
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-task {
+  height: auto;
+  min-height: 56px;
+  padding: 7px 7px 7px 8px;
+  align-items: center;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-tasktext {
+  justify-content: center;
+  gap: 0;
+  overflow: hidden;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-task--done {
+  height: auto;
+  min-height: 42px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* in de korte kaart telt alleen het vak (en bij een toets het soort); de
+   week/datum-regel zou toch maar afgekapt worden */
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-type {
+  display: none;
+}
+
+/* "nog niet ingepland" en het statusbadge zijn in de korte kaart ruis */
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-taskmeta {
+  display: none;
+}
+
+/* je eigen notitie blijft één regel in plaats van de kaart op te rekken */
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-desc--own {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* het statusrondje in de korte kaart netjes in het midden */
+.sce-swui[data-sce-swui-layout='cards2'][data-sce-swui-compact='1'] .sce-swui-state {
+  align-self: center;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task:active {
+  cursor: grabbing;
+}
+
+/* terwijl je hem sleept: het origineel blijft vaag achter */
+.sce-swui-task--tearing {
+  opacity: 0.45;
+  transform: scale(0.985);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-subject {
+  display: block;
+  /* vaste maat, geen themawaarde: anders werd de ene kaart groter dan de
+     andere en liep de titel over de regel eronder heen */
+  font: 600 12.5px/1.3 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* lange vaknamen netjes afkappen in plaats van de kaart oprekken */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-type,
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-test {
+  display: block;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-desc {
+  /* twee regels beschrijving is genoeg voor een halve kaart; wat er niet
+     past valt netjes weg in plaats van over de rest heen te lopen */
+  display: -webkit-box;
+  flex: 0 1 auto;
+  min-height: 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 4px;
+  font: 400 11px/1.35 "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-desc-tag {
+  display: none;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-taskmeta {
+  /* altijd onderaan, ook als er geen beschrijving is */
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 10px;
+  line-height: 1.3;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-state {
+  width: 22px;
+  height: 22px;
+  align-self: start;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-state-ring {
+  width: 17px;
+  height: 17px;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-state-ring svg {
+  width: 9px;
+  height: 9px;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-badge,
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-doneflag {
+  height: 15px;
+  padding: 0 5px;
+  font-size: 9px;
+}
+
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-doneflag svg {
+  width: 8px;
+  height: 8px;
+}
+
+/* het kleine spookje dat je in je hand houdt */
+.sce-swui-ghost--card {
+  padding: 0 12px 0 20px;
+  border-left: 2px dashed var(--border-neutral-strong, #a9b3bd);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+}
+
+/* op een smal scherm is er geen ruimte voor twee kaartjes naast elkaar */
+@media (max-width: 1180px) {
+  .sce-swui[data-sce-swui-layout='cards2'] .sce-swui-tasks {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sce-swui[data-sce-swui-layout='cards2'] .sce-swui-tasks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------- filteren -- */
+
+/* Het filtermenu: één kaart, net als de rest van de nieuwe weergave. Hij
+   hangt aan SOMtoday's eigen "Filteren"-knop (of aan ons eigen knopje) en
+   zet zichzelf binnen beeld. Alle kleuren komen uit de tokens, dus donkere
+   modus en schools thema's lopen mee. */
+.sce-swui-filter {
+  position: fixed;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  width: 404px;
+  max-height: min(560px, calc(100vh - 40px));
+  padding: 0;
+  overflow: hidden;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 12px);
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-normal, #374048);
+  box-shadow: var(--shadow-medium, 0 12px 32px rgba(24, 28, 32, 0.22));
+  font: var(--body-content-normal-regular, 400 14px/1.5 'Open Sans', sans-serif);
+  animation: sce-swui-fpop 0.14s ease-out;
+}
+
+.sce-swui-filter *,
+.sce-swui-filter *::before,
+.sce-swui-filter *::after {
+  box-sizing: border-box;
+}
+
+@keyframes sce-swui-fpop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sce-swui-fhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+}
+
+.sce-swui-ftitle {
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 14px/1.2 'Open Sans', sans-serif);
+}
+
+.sce-swui-fclear {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--action-primary-normal, #0061c6);
+  font: var(--body-content-smallest-semi, 600 11px/1 'Open Sans', sans-serif);
+  cursor: pointer;
+}
+
+.sce-swui-fclear:hover:not(:disabled) {
+  background: var(--bg-primary-weakest, rgba(0, 97, 198, 0.08));
+}
+
+.sce-swui-fclear:disabled {
+  color: var(--text-weak, #8a94a1);
+  cursor: default;
+}
+
+.sce-swui-fbody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 4px 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sce-swui-fcol {
+  min-width: 0;
+}
+
+.sce-swui-flabel {
+  margin: 2px 8px 6px;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 'Open Sans', sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sce-swui-flist {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.sce-swui-flist--vakken {
+  max-height: 268px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sce-swui-frow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sce-swui-frow:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-swui-frow:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: -2px;
+}
+
+.sce-swui-fbox {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: var(--thinnest-solid-neutral-strong, 1.5px solid #a7b3be);
+  border-radius: 4px;
+  background: var(--bg-elevated-none, #fff);
+  color: #fff;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.sce-swui-fbox svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.sce-swui-frow[data-on='1'] .sce-swui-fbox {
+  border-color: var(--action-positive-normal, #2f7d32);
+  background: var(--action-positive-normal, #2f7d32);
+}
+
+.sce-swui-frow[data-on='1'] .sce-swui-fbox svg {
+  opacity: 1;
+  transform: none;
+}
+
+.sce-swui-ftext {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-normal, #374048);
+}
+
+.sce-swui-frow[data-on='1'] .sce-swui-ftext {
+  color: var(--text-strong, #181c20);
+  font-weight: 600;
+}
+
+.sce-swui-fcount {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--bg-neutral-weak, #eaedf0);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 10px/1.5 'Open Sans', sans-serif);
+  text-align: center;
+}
+
+.sce-swui-fempty {
+  padding: 6px 8px;
+  color: var(--text-weak, #576275);
+  font-size: 12px;
+}
+
+.sce-swui-ffoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-swui-fsum {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 'Open Sans', sans-serif);
+}
+
+.sce-swui-fdone {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--action-primary-normal, #0061c6);
+  color: var(--fg-on-primary-strongest, #fff);
+  font: var(--body-content-smallest-semi, 600 11px/1 'Open Sans', sans-serif);
+  cursor: pointer;
+}
+
+.sce-swui-fdone:hover {
+  background: var(--action-primary-strong, #004a94);
+}
+
+/* het chipje in de balk met het aantal keuzes: dezelfde maat en kleuren als
+   de andere knoppen daar, maar met een eigen naam (het is geen schakelaar
+   voor een weergave, het maakt het filter leeg) */
+.sce-swui-filter-chip {
+  display: inline-flex;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: 99px;
+  background: var(--bg-elevated-none, #fff);
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-semi, 600 11px/1 'Open Sans', sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sce-swui-filter-chip[hidden] {
+  display: none !important;
+}
+
+.sce-swui-filter-chip:hover {
+  border-color: var(--border-primary-strong, #004a94);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-swui-filter-chip:focus-visible {
+  outline: 2px solid var(--border-primary-strong, #004a94);
+  outline-offset: 2px;
+}
+
+.sce-swui-filter-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+}
+
+.sce-swui-filter-chip-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+
+.sce-swui-filter-chip:hover .sce-swui-filter-chip-icon svg {
+  opacity: 1;
+}
+
+.sce-swui-filter-chip.is-on,
+.sce-swui-filter-chip[aria-pressed='true'] {
+  border-color: var(--action-primary-normal, #0061c6);
+  color: var(--action-primary-normal, #0061c6);
+  background: var(--bg-primary-weakest, rgba(0, 97, 198, 0.08));
+}
+
+.sce-swui-filter-chip b {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------
+   De te-doen-lijst, opnieuw ingedeeld (5.4)
+
+   Per taak alleen nog: het icoon, het vak met daaronder je korte notitie, en
+   rechts de statusknop. Een toets is rood en heeft twee standen (nog niet
+   gemaakt / klaar); een afgeronde taak zakt naar onderen met een groene tint
+   over de hele kaart.
+   --------------------------------------------------------------------- */
+
+.sce-swui-task {
+  grid-template-columns: 22px minmax(0, 1fr) 26px;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-left-width: 1px;
+}
+
+.sce-swui-task--done {
+  grid-template-columns: 22px minmax(0, 1fr) 26px;
+  padding: 8px 10px 8px 12px;
+}
+
+/* het icoon links: het huisje van SOMtoday, of het schrift van een toets */
+.sce-swui-icon {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--bg-primary-normal, #005eb8);
+}
+
+.sce-swui-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.sce-swui-task[data-test='1'] .sce-swui-icon {
+  color: var(--bg-negative-normal, #c62828);
+}
+
+/* de tekst: het vak, daaronder de korte notitie in de donkere tekstkleur */
+.sce-swui-tasktext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sce-swui-subject {
+  color: var(--text-strong, #181c20);
+  font: var(--body-content-small-semi, 600 14px/1.35 "Open Sans", sans-serif);
+}
+
+.sce-swui-desc,
+.sce-swui-tasktext .sce-swui-desc {
+  display: block;
+  margin: 0;
+  color: var(--text-moderate, #374048);
+  font: var(--body-content-small, 400 12.5px/1.35 "Open Sans", sans-serif);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sce-swui-task--done .sce-swui-desc {
+  opacity: 0.75;
+}
+
+/* een toets: rood, met een rode streep en een rode statusknop */
+.sce-swui-task[data-test='1'] {
+  border-color: var(--border-negative-normal, #e5b4b0);
+  border-left: 3px solid var(--bg-negative-normal, #c62828);
+  background: var(--bg-negative-weakest, #ffefec);
+}
+
+.sce-swui-task[data-test='1'] .sce-swui-subject {
+  color: var(--fg-on-negative-weakest, #8b1b14);
+}
+
+.sce-swui-task[data-test='1'] .sce-swui-desc {
+  color: var(--fg-on-negative-weakest, #8b1b14);
+  opacity: 0.85;
+}
+
+.sce-swui-task[data-test='1'] .sce-swui-state {
+  border-color: var(--bg-negative-normal, #c62828);
+}
+
+.sce-swui-task[data-test='1'] .sce-swui-state-ring {
+  border-color: var(--bg-negative-normal, #c62828);
+  background: var(--bg-negative-normal, #c62828);
+  color: var(--fg-neutral-none, #fff);
+}
+
+/* klaar (en dus groen): een groene tint over de hele kaart */
+.sce-swui-task--done {
+  border-color: var(--border-positive-normal, #bcd6bd);
+  border-left: 3px solid var(--bg-positive-normal, #3f8541);
+  background: var(--bg-positive-weakest, #eef7ee);
+}
+
+.sce-swui-task--done[data-test='1'] {
+  border-color: var(--border-positive-normal, #bcd6bd);
+  border-left: 3px solid var(--bg-positive-normal, #3f8541);
+  background: var(--bg-positive-weakest, #eef7ee);
+}
+
+.sce-swui-task--done[data-test='1'] .sce-swui-icon {
+  color: var(--bg-positive-normal, #3f8541);
+}
+
+.sce-swui-task--done[data-test='1'] .sce-swui-subject,
+.sce-swui-task--done[data-test='1'] .sce-swui-desc {
+  color: var(--fg-on-positive-weakest, #24561f);
+}
+
+.sce-swui-task--done .sce-swui-state,
+.sce-swui-task--done[data-test='1'] .sce-swui-state {
+  border-color: transparent;
+}
+
+.sce-swui-task--done .sce-swui-state-ring,
+.sce-swui-task--done[data-test='1'] .sce-swui-state-ring {
+  border-color: var(--bg-positive-normal, #3f8541);
+  background: var(--bg-positive-normal, #3f8541);
+  color: var(--fg-neutral-none, #fff);
+}
+
+/* de grijze regel onder "Weekplanner" */
+.sce-swui-colhead--plan {
+  align-items: flex-start;
+}
+
+.sce-swui-colhead-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sce-swui-hint {
+  margin: 0;
+  color: var(--text-weak, #576275);
+  font: var(--body-content-small, 400 12.5px/1.35 "Open Sans", sans-serif);
+}
+
+/* de grote titel boven allebei de kolommen */
+.sce-swui-h1 {
+  margin: 0;
+  color: var(--text-strong, #181c20);
+  font: var(--heading-1, 700 28px/1.2 "Open Sans", sans-serif);
+}
+
+/* =====================================================================
+   De kaarten in *Nieuw* (fase 5.4.5)
+
+   In 5.4 verdween er te veel van de kaart: het afscheurstrookje, het
+   kleurlabel en de regel met de planning. Daardoor was aan een taak niet
+   meer te zien wat zijn status was — alleen een ringetje van 20 px. In
+   *Nieuw* staat dat allemaal weer op de kaart:
+
+     [ strookje ] [huisje] vak  ·  [Mee bezig]     ( statusring )
+                           korte notitie
+                           Ingepland: di 7e
+
+   De kleur van de status zit bovendien in de kaart zelf (een lichte tint)
+   én in het strookje, zodat je in één oogopslag ziet wat nog moet.
+   *Nieuw 2* blijft de opgeruimde kaart met de hele kaart als handvat.
+   ===================================================================== */
+
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-task {
+  grid-template-columns: 104px 22px minmax(0, 1fr) 26px;
+  gap: 10px;
+  padding: 9px 10px 9px 8px;
+}
+
+/* een afgevinkte taak heeft geen strookje meer: die zakt klein naar onderen */
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-task--done {
+  grid-template-columns: 22px minmax(0, 1fr) 26px;
+  padding-left: 12px;
+}
+
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-stubwrap {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-stub {
+  width: 100%;
+  max-width: 104px;
+  height: calc(100% - 8px);
+  min-height: 44px;
+  margin-right: 0;
+}
+
+/* de status in woorden naast het vak */
+.sce-swui-taskhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sce-swui-badge {
+  flex: none;
+}
+
+/* de hele kaart krijgt de kleur van zijn status: dat zie je meteen */
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-task:not([data-status='']):not(.sce-swui-task--done) {
+  background: var(--sce-swui-tint, var(--bg-elevated-none, #fff));
+  border-left-color: var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+  border-left-width: 3px;
+}
+
+/* de regel met de planning ("Ingepland: di 7e") */
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-taskmeta {
+  color: var(--text-weak, #576275);
+  font: var(--body-content-smallest-regular, 400 11px/1.3 "Open Sans", sans-serif);
+}
+
+.sce-swui[data-sce-swui-layout='strips'] .sce-swui-task[data-planned='1'] .sce-swui-taskmeta {
+  color: var(--action-primary-normal, #0068cc);
+  font-weight: 600;
+}
+
+/* in Nieuw 2 is de kaart het handvat; daar is de linkerrand de status */
+.sce-swui[data-sce-swui-layout='cards2'] .sce-swui-task:not([data-status='']):not(.sce-swui-task--done) {
+  border-left: 3px solid var(--sce-swui-status, var(--border-neutral-strong, #a9b3bd));
+  background-image: linear-gradient(
+    90deg,
+    var(--sce-swui-tint, transparent),
+    transparent 55%
+  );
+}
+
+/* op een smal scherm past het strookje niet meer naast de tekst: dan pak je
+   de kaart zelf (dat kon al) en valt het strookje weg */
+@media (max-width: 720px) {
+  .sce-swui[data-sce-swui-layout='strips'] .sce-swui-task,
+  .sce-swui[data-sce-swui-layout='strips'] .sce-swui-task--done {
+    grid-template-columns: 22px minmax(0, 1fr) 24px;
+    row-gap: 6px;
+  }
+
+  .sce-swui[data-sce-swui-layout='strips'] .sce-swui-stubwrap {
+    display: none;
+  }
+}
+
+/* Kleine weergave in *Nieuw*: alleen het vak (en de status), zonder strookje,
+   kleurlabel of planningsregel — dezelfde regel als in Nieuw 2. */
+.sce-swui[data-sce-swui-layout='strips'][data-sce-swui-compact='1'] .sce-swui-task {
+  grid-template-columns: 22px minmax(0, 1fr) 24px;
+  padding: 7px 10px 7px 12px;
+  align-items: center;
+}
+
+.sce-swui[data-sce-swui-layout='strips'][data-sce-swui-compact='1'] .sce-swui-stubwrap,
+.sce-swui[data-sce-swui-layout='strips'][data-sce-swui-compact='1'] .sce-swui-badge,
+.sce-swui[data-sce-swui-layout='strips'][data-sce-swui-compact='1'] .sce-swui-taskmeta {
+  display: none;
+}
+
+.sce-swui[data-sce-swui-layout='strips'][data-sce-swui-compact='1'] .sce-swui-task--done {
+  grid-template-columns: 22px minmax(0, 1fr) 24px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+/* Donkere modus: dezelfde tinten, maar iets sterker — op een donkere
+   ondergrond viel een tint van 10% bijna weg. */
+html.dark .sce-swui-task[data-status='rood'],
+html.night .sce-swui-task[data-status='rood'],
+html[data-sce-schema='dark'] .sce-swui-task[data-status='rood'] {
+  --sce-swui-tint: rgba(255, 106, 84, 0.15);
+}
+
+html.dark .sce-swui-task[data-status='oranje'],
+html.night .sce-swui-task[data-status='oranje'],
+html[data-sce-schema='dark'] .sce-swui-task[data-status='oranje'] {
+  --sce-swui-tint: rgba(255, 150, 70, 0.17);
+}
+
+html.dark .sce-swui-task[data-status='geel'],
+html.night .sce-swui-task[data-status='geel'],
+html[data-sce-schema='dark'] .sce-swui-task[data-status='geel'] {
+  --sce-swui-tint: rgba(255, 200, 70, 0.16);
+}
+
+html.dark .sce-swui-task[data-status='groen'],
+html.night .sce-swui-task[data-status='groen'],
+html[data-sce-schema='dark'] .sce-swui-task[data-status='groen'] {
+  --sce-swui-tint: rgba(110, 200, 120, 0.16);
+}
+
+/* en het statuslabel in donker: lichte tekst op een donkere tint */
+html.dark .sce-swui-badge[data-status='rood'],
+html.dark .sce-swui-badge[data-status='oranje'],
+html.dark .sce-swui-badge[data-status='geel'],
+html.dark .sce-swui-badge[data-status='groen'] {
+  color: var(--text-strong, #f2f4f6);
+}
+
+/* In donkere modus blijft de tekst op een afgevinkte kaart leesbaar, ook als
+   SOMtoday zijn eigen `--fg-on-positive-weakest` niet meeschakelt (die is in
+   het lichte thema donkergroen). */
+html.dark .sce-swui-task--done .sce-swui-subject,
+html.dark .sce-swui-task--done .sce-swui-desc,
+html.dark .sce-swui-task--done[data-test='1'] .sce-swui-subject,
+html.dark .sce-swui-task--done[data-test='1'] .sce-swui-desc,
+html.night .sce-swui-task--done .sce-swui-subject,
+html.night .sce-swui-task--done .sce-swui-desc,
+html[data-sce-schema='dark'] .sce-swui-task--done .sce-swui-subject,
+html[data-sce-schema='dark'] .sce-swui-task--done .sce-swui-desc {
+  color: var(--text-strong, #f2f4f6);
+}
+
+/* De afgevinkte kaart in donkere modus. We schilderen hem niet met een eigen
+   kleur dicht — dan werd het een hardgroen blok dat in het lichte thema niet
+   meer klopte. In plaats daarvan volgt hij SOMtoday's eigen positieve vlak en
+   krijgt de tekst de sterke tekstkleur van het thema; die is licht in donker
+   en donker in licht, dus altijd leesbaar. */
+html.dark .sce-swui-task--done,
+html.night .sce-swui-task--done,
+html[data-sce-schema='dark'] .sce-swui-task--done,
+html.dark .sce-swui-task--done[data-test='1'],
+html.night .sce-swui-task--done[data-test='1'],
+html[data-sce-schema='dark'] .sce-swui-task--done[data-test='1'] {
+  border-color: var(--border-positive-normal, rgba(110, 200, 120, 0.35));
+  border-left: 3px solid var(--bg-positive-normal, #4f9a52);
+  background: var(--bg-positive-weakest, #1d2a1f);
+}
+
+html.dark .sce-swui-task--done .sce-swui-desc,
+html.night .sce-swui-task--done .sce-swui-desc,
+html[data-sce-schema='dark'] .sce-swui-task--done .sce-swui-desc {
+  color: var(--text-strong, #c8d1d9);
+}
+
+/* Staat er een donkere achtergrond of foto achter de pagina, dan zet de mod het
+   schema op donker (`data-sce-schema="dark"`). De kaarten van SOMtoday blijven
+   licht — die hebben hun eigen vlak — maar onze eigen kop staat los op die
+   achtergrond en zou met de donkere tekstkleur wegvallen. Daar zetten we dus
+   lichte tekst neer. */
+html[data-sce-schema='dark'] .sce-swui-h1 {
+  color: #f5f7f9;
+}
+
+html[data-sce-schema='dark'] .sce-swui-sub {
+  color: #cfd6de;
+}
+
+/* De filterknop in onze eigen balk (de filterknop van SOMtoday zelf zit in de
+   lijst die deze weergave verbergt). Staat er een filter aan, dan kleurt hij
+   mee en draagt hij het aantal keuzes. */
+.sce-swui-bar .sce-swui-mode.is-on {
+  border-color: var(--sce-accent, var(--primary, #004a94));
+  color: var(--sce-accent, var(--primary, #004a94));
+  background: color-mix(in srgb, var(--sce-accent, #004a94) 10%, var(--bg-elevated-none, #fff));
+}
+
+.sce-swui-mode-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 1px;
+  border-radius: 99px;
+  background: var(--sce-accent, var(--primary, #004a94));
+  color: #fff;
+  font: 700 10px/1 "Open Sans", system-ui, sans-serif;
+}
+
+.sce-swui-mode-badge[hidden] {
+  display: none;
+}
+
+/* ---------------- Instellingen → Studiewijzer (5.5) ---------------- */
+
+/* Taken voortgang: teller, percentage of niets; de balk is verwijderd. */
+.sce-swui[data-voortgang="uit"] .sce-swui-score {
+  display: none;
+}
+
+/* Weektaak kolom: één, twee of drie kolommen */
+.sce-swui[data-kolommen="2"] .sce-swui-tasks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.sce-swui[data-kolommen="3"] .sce-swui-tasks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+/* Weekplanner uit: de takenlijst krijgt de volle breedte */
+.sce-swui[data-planner="0"] .sce-swui-cols {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------------- Taak toevoegen modal ---------------- */
+
+.sce-task-add-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 38, 54, 0.38);
+  /* SOMtoday gebruikt een rustige dimlaag; blur/saturate gaf de dialoog een
+     losstaande marketing-site uitstraling en maakte de pagina erachter onrustig. */
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.sce-task-add-modal[open] {
+  display: flex;
+  animation: sce-task-add-backdrop 0.2s ease-out;
+}
+
+@keyframes sce-task-add-backdrop {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sce-task-add-dialog {
+  width: min(520px, 94vw);
+  max-height: 92vh;
+  background: var(--bg-elevated-none, #ffffff);
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-large, 8px);
+  box-shadow: 0 8px 24px rgba(20, 35, 50, 0.22);
+  overflow-y: auto;
+  animation: sce-task-add-fade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sce-task-add-fade {
+  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sce-task-add-header {
+  padding: 20px 24px 16px;
+  border-bottom: var(--thinnest-solid-neutral-weak, 1px solid #e1e5e9);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sce-task-add-header h2 {
+  margin: 0;
+  font: 600 17px/1.2 "Open Sans", sans-serif;
+  color: var(--text-strong, #181c20);
+  letter-spacing: -0.01em;
+}
+
+.sce-task-add-close {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-weak, #576275);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--border-radius-normal, 6px);
+  transition: all 0.15s ease;
+}
+
+.sce-task-add-close:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-strong, #181c20);
+  transform: rotate(90deg);
+}
+
+.sce-task-add-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sce-task-add-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sce-task-add-field[hidden] {
+  display: none;
+}
+
+.sce-task-add-field label {
+  font: 600 13px/1.25 "Open Sans", sans-serif;
+  color: var(--text-strong, #181c20);
+  letter-spacing: -0.01em;
+}
+
+.sce-task-add-field input,
+.sce-task-add-field select,
+.sce-task-add-field textarea {
+  font: 400 14px/1.5 "Open Sans", sans-serif;
+  padding: 10px 12px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-neutral-none, #ffffff);
+  color: var(--text-strong, #181c20);
+  transition: all 0.15s ease;
+}
+
+.sce-task-add-field textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.sce-task-add-field input:focus,
+.sce-task-add-field select:focus,
+.sce-task-add-field textarea:focus {
+  outline: none;
+  border-color: var(--border-primary-strong, #004a94);
+  box-shadow: 0 0 0 4px rgba(0, 104, 204, 0.1);
+}
+
+.sce-task-add-type {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.sce-task-add-type-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border: var(--thinnest-solid-neutral-normal, 1px solid #d0d6dc);
+  border-radius: var(--border-radius-normal, 6px);
+  background: var(--bg-elevated-none, #ffffff);
+  color: var(--text-moderate, #374048);
+  font: 500 12.5px/1.25 "Open Sans", sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sce-task-add-type-btn:hover {
+  border-color: var(--border-neutral-strong, #a9b3bd);
+  background: var(--bg-neutral-weakest, #f3f5f6);
+}
+
+.sce-task-add-type-btn.is-on {
+  border-color: var(--border-primary-strong, #004a94);
+  background: var(--bg-primary-weakest, #eaf4ff);
+  color: var(--fg-on-primary-weakest, #00305e);
+  box-shadow: 0 0 0 3px rgba(0, 104, 204, 0.15);
+}
+
+.sce-task-add-type-btn .sce-task-add-type-icon {
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
+.sce-task-add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px 24px;
+  border-top: var(--thinnest-solid-neutral-weak, 1px solid #e1e5e9);
+  background: var(--bg-elevated-weakest, #f7f9fa);
+  border-bottom-left-radius: var(--border-radius-large, 8px);
+  border-bottom-right-radius: var(--border-radius-large, 8px);
+}
+
+.sce-task-add-actions button {
+  padding: 10px 20px;
+  border-radius: var(--border-radius-normal, 6px);
+  border: none;
+  font: var(--body-action-small, 500 13px/1.25 "Open Sans", sans-serif);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sce-task-add-cancel {
+  background: transparent;
+  color: var(--text-moderate, #374048);
+}
+
+.sce-task-add-cancel:hover {
+  background: var(--bg-neutral-weakest, #f3f5f6);
+  color: var(--text-strong, #181c20);
+}
+
+.sce-task-add-save {
+  background: var(--bg-primary-normal, #0068cc);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 104, 204, 0.25);
+}
+
+.sce-task-add-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sce-task-add-save:not(:disabled):hover {
+  background: var(--bg-primary-strong, #004a94);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 104, 204, 0.35);
+}
+
+.sce-task-add-save:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Donkerthema voor de modal */
+html.dark .sce-task-add-dialog,
+html[data-sce-night="1"] .sce-task-add-dialog,
+html[data-sce-dark="1"] .sce-task-add-dialog,
+html[data-sce-schema="dark"] .sce-task-add-dialog {
+  background: #2a3137 !important;
+  border-color: #454f59 !important;
+}
+
+html.dark .sce-task-add-header,
+html[data-sce-night="1"] .sce-task-add-header,
+html[data-sce-dark="1"] .sce-task-add-header,
+html[data-sce-schema="dark"] .sce-task-add-header {
+  border-bottom-color: #454f59 !important;
+}
+
+html.dark .sce-task-add-header h2,
+html[data-sce-night="1"] .sce-task-add-header h2,
+html[data-sce-dark="1"] .sce-task-add-header h2,
+html[data-sce-schema="dark"] .sce-task-add-header h2 {
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-close,
+html[data-sce-night="1"] .sce-task-add-close,
+html[data-sce-dark="1"] .sce-task-add-close,
+html[data-sce-schema="dark"] .sce-task-add-close {
+  color: #a9b3bd !important;
+}
+
+html.dark .sce-task-add-close:hover,
+html[data-sce-night="1"] .sce-task-add-close:hover,
+html[data-sce-dark="1"] .sce-task-add-close:hover,
+html[data-sce-schema="dark"] .sce-task-add-close:hover {
+  background: #353e47 !important;
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-body,
+html[data-sce-night="1"] .sce-task-add-body,
+html[data-sce-dark="1"] .sce-task-add-body,
+html[data-sce-schema="dark"] .sce-task-add-body {
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-field label,
+html[data-sce-night="1"] .sce-task-add-field label,
+html[data-sce-dark="1"] .sce-task-add-field label,
+html[data-sce-schema="dark"] .sce-task-add-field label {
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-field input,
+html.dark .sce-task-add-field select,
+html.dark .sce-task-add-field textarea,
+html[data-sce-night="1"] .sce-task-add-field input,
+html[data-sce-night="1"] .sce-task-add-field select,
+html[data-sce-night="1"] .sce-task-add-field textarea,
+html[data-sce-dark="1"] .sce-task-add-field input,
+html[data-sce-dark="1"] .sce-task-add-field select,
+html[data-sce-dark="1"] .sce-task-add-field textarea,
+html[data-sce-schema="dark"] .sce-task-add-field input,
+html[data-sce-schema="dark"] .sce-task-add-field select,
+html[data-sce-schema="dark"] .sce-task-add-field textarea {
+  background: #353e47 !important;
+  border-color: #454f59 !important;
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-type-btn,
+html[data-sce-night="1"] .sce-task-add-type-btn,
+html[data-sce-dark="1"] .sce-task-add-type-btn,
+html[data-sce-schema="dark"] .sce-task-add-type-btn {
+  background: #353e47 !important;
+  border-color: #454f59 !important;
+  color: #e2e6e9 !important;
+}
+
+html.dark .sce-task-add-type-btn.is-on,
+html[data-sce-night="1"] .sce-task-add-type-btn.is-on,
+html[data-sce-dark="1"] .sce-task-add-type-btn.is-on,
+html[data-sce-schema="dark"] .sce-task-add-type-btn.is-on {
+  background: #1d3a5c !important;
+  border-color: #0068cc !important;
+  color: #fff !important;
+}
+
+html.dark .sce-task-add-actions,
+html[data-sce-night="1"] .sce-task-add-actions,
+html[data-sce-dark="1"] .sce-task-add-actions,
+html[data-sce-schema="dark"] .sce-task-add-actions {
+  background: #2a3137 !important;
+  border-top-color: #454f59 !important;
+}
+
+html.dark .sce-task-add-cancel,
+html[data-sce-night="1"] .sce-task-add-cancel,
+html[data-sce-dark="1"] .sce-task-add-cancel,
+html[data-sce-schema="dark"] .sce-task-add-cancel {
+  color: #a9b3bd !important;
+}
+
+html.dark .sce-task-add-cancel:hover,
+html[data-sce-night="1"] .sce-task-add-cancel:hover,
+html[data-sce-dark="1"] .sce-task-add-cancel:hover,
+html[data-sce-schema="dark"] .sce-task-add-cancel:hover {
+  background: #353e47 !important;
+  color: #e2e6e9 !important;
+}
+
+.sce-swui[data-planner="0"] .sce-swui-col--plan {
+  display: none;
+}
+
+.sce-swui[data-planner="0"] .sce-swui-col--plan {
+  display: none;
+}

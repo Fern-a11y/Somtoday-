@@ -1,0 +1,231 @@
+/* =====================================================================
+   SOMtoday — de mod: de achtergrondlaag en de kleuren
+
+   Eén laag achter de hele pagina (#sce-mod-bg) met daarin het beeld, de
+   dimlaag en (voor "live") een canvas. Alles met `pointer-events: none`,
+   zodat je er dwars doorheen kunt klikken. De pagina zelf maken we
+   transparant zolang er een achtergrond aan staat — anders zie je hem
+   nooit.
+   ===================================================================== */
+
+#sce-mod-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: var(--sce-mod-bg-fallback, #0b1220);
+  contain: strict;
+}
+
+#sce-mod-bg[hidden] {
+  display: none;
+}
+
+.sce-mod-bg-media,
+.sce-mod-bg-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sce-mod-bg-img,
+.sce-mod-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border: 0;
+  background: transparent;
+  transition: opacity 0.6s ease;
+}
+
+/* een nieuwe dia komt zacht binnen */
+.sce-mod-bg-img {
+  animation: sce-mod-bg-in 0.6s ease both;
+}
+
+@keyframes sce-mod-bg-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sce-mod-bg-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* De kleur of gradiënt van de achtergrond staat ook op <html> zelf — met een
+   vaste ondergrond, zodat je hem ziet zodra de pagina zelf doorschijnend is. */
+html[data-sce-bg='1'] {
+  background-image: var(--sce-page-bg-image, none) !important;
+  background-color: var(--sce-page-bg-color, transparent) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+}
+
+/* de pagina moet doorzichtig worden, anders ligt de laag erachter niets.
+   Naast de bekende wrappers van SOMtoday maken we ook de directe kinderen
+   van <body> doorzichtig (behalve onze eigen onderdelen): zo werkt een
+   kleur- of gradiëntachtergrond op elke pagina, ook als SOMtoday zijn
+   opbouw weer eens verandert. */
+html[data-sce-bg='1'] body,
+html[data-sce-bg='1'] sl-root,
+html[data-sce-bg='1'] sl-home,
+html[data-sce-bg='1'] sl-app,
+html[data-sce-bg='1'] sl-page,
+html[data-sce-bg='1'] sl-rooster,
+html[data-sce-bg='1'] sl-studiewijzer,
+html[data-sce-bg='1'] sl-cijfers,
+html[data-sce-bg='1'] main,
+html[data-sce-bg='1'] [role='main'],
+html[data-sce-bg='1'] body > *:not(#sce-mod-bg):not([class^='sce-']):not([id^='sce-']):not(script):not(style):not(link) {
+  background-color: transparent !important;
+}
+
+/* de gewone vlakken van SOMtoday krijgen een zachte doorschijnendheid,
+   zodat de achtergrond overal te zien blijft */
+html[data-sce-bg='1'] sl-header,
+html[data-sce-bg='1'] .headers-container,
+html[data-sce-bg='1'] .tabs {
+  backdrop-filter: saturate(1.1) blur(6px);
+}
+
+/* in bewerkmodus van de startpagina tekenen we boven de laag */
+html[data-sce-bg='1'][data-sce-start-edit='on'] #sce-mod-bg {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-mod-bg-img {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------- */
+/* kleuren: de gradiënt waar de instellingen hem aanzet                     */
+/* --------------------------------------------------------------------- */
+
+html[data-sce-grad-primary='1'] .sce-btn--primary,
+html[data-sce-grad-primary='1'] .sce-set-opt.is-on {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* het eigen instellingenpaneel volgt de gekozen kleur, ook zonder gradiënt */
+.sce-set-switch.is-on {
+  background-color: var(--action-primary-normal, #0068cc);
+}
+
+html[data-sce-grad-primary='1'] .sce-set-switch.is-on {
+  background-image: var(--sce-primary-grad);
+}
+
+.sce-set-opt.is-on {
+  background-color: var(--action-primary-normal, #0068cc);
+  border-color: transparent;
+  color: #fff;
+}
+
+.sce-set-opt.is-on:hover {
+  background-color: var(--action-primary-strong, #004a94);
+}
+
+.sce-set-group-title {
+  color: var(--sce-primary, var(--text-strong, #181c20));
+}
+
+/* de voorbeeldbalken in de instellingen (kleur en gradiënt) */
+.sce-grad-preview {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-neutral-normal, #d0d6dc);
+  background: var(--sce-primary-grad, #0067c2);
+}
+
+/* =====================================================================
+   Thema: Licht / Donker / Night / Auto (5.5)
+   en de twee privacy-schakelaars
+   ===================================================================== */
+
+/* Night: het donkere thema, maar nog een schep donkerder — bijna zwart, met
+   net genoeg contrast om alles te blijven lezen. Alleen de vlakken van
+   SOMtoday gaan mee; onze eigen panelen hangen aan dezelfde tokens. */
+html[data-sce-night="1"] {
+  --bg-body-normal: #06080b;
+  --bg-body-subtle: #0a0d12;
+  --bg-elevated-none: #10141a;
+  --bg-elevated-subtle: #151a21;
+  --bg-elevated-outline: #151a21;
+  --bg-neutral-none: #0c1015;
+  --bg-neutral-subtle: #11161c;
+  --border-neutral-weak: rgba(255, 255, 255, 0.08);
+  --border-neutral-normal: rgba(255, 255, 255, 0.14);
+  --text-strong: #f2f5f8;
+  --text-moderate: #cfd6de;
+  --text-weak: #a3adb9;
+  color-scheme: dark;
+}
+
+html[data-sce-night="1"] body {
+  background-color: #06080b;
+}
+
+/* Verberg alleen de foto en laat SOMtoday's initials zichtbaar.
+   De selector volgt de avatar-opbouw uit Somtoday Mod van Jona Zwetsloot. */
+html[data-sce-no-photo="1"] hmy-avatar img,
+html[data-sce-no-photo="1"] .avatar img,
+html[data-sce-no-photo="1"] .menu-avatar img,
+html[data-sce-no-photo="1"] sl-account-modal img[class*="avatar"],
+html[data-sce-no-photo="1"] .profiel-foto,
+html[data-sce-no-photo="1"] .profile-picture,
+html[data-sce-no-photo="1"] hmy-avatar .foto,
+html[data-sce-no-photo="1"] .avatar .foto,
+html[data-sce-no-photo="1"] .menu-avatar .foto {
+  display: none !important;
+  visibility: hidden !important;
+}
+html[data-sce-no-photo="1"] hmy-avatar .initials,
+html[data-sce-no-photo="1"] .avatar .initials,
+html[data-sce-no-photo="1"] .menu-avatar .initials {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Blur persoonlijke gegevens: een waas die opengaat als je er met je muis
+   over gaat (of met het toetsenbord naartoe gaat). */
+html[data-sce-blur="1"] sl-header .menu-avatar .name,
+html[data-sce-blur="1"] sl-header .name,
+html[data-sce-blur="1"] .profiel-naam,
+html[data-sce-blur="1"] sl-account-modal .profiel-gegevens,
+html[data-sce-blur="1"] sl-account-modal [class*="persoonlijk"],
+html[data-sce-blur="1"] sl-account-modal [class*="gegevens"] {
+  filter: blur(5px);
+  transition: filter 0.2s ease;
+}
+
+html[data-sce-blur="1"] sl-header .menu-avatar .name:hover,
+html[data-sce-blur="1"] sl-header .name:hover,
+html[data-sce-blur="1"] .profiel-naam:hover,
+html[data-sce-blur="1"] sl-account-modal .profiel-gegevens:hover,
+html[data-sce-blur="1"] sl-account-modal [class*="persoonlijk"]:hover,
+html[data-sce-blur="1"] sl-account-modal [class*="gegevens"]:hover,
+html[data-sce-blur="1"] sl-account-modal .profiel-gegevens:focus-within {
+  filter: none;
+}
