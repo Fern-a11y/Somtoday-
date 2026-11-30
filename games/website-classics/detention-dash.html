@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Detention Dash — Website Classics</title>
+<link rel="stylesheet" href="detention-dash.css">
+</head>
+<body class="w-screen h-screen flex flex-col items-center justify-center relative bg-slate-950">
+
+    <!-- Game Canvas Container -->
+    <div id="gameContainer" class="relative w-full h-full max-w-6xl max-h-[780px] bg-amber-50 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border-4 border-slate-800">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Rode gevaren-rand puls als een achtervolger vlak achter je zit -->
+        <div id="dangerVignette" class="pointer-events-none absolute inset-0 transition-opacity duration-150 opacity-0"
+             style="box-shadow: inset 0 0 65px 18px rgba(220, 38, 38, 0.72);"></div>
+
+        <!-- Waarschuwingsbanner wanneer extra docenten of de Grote Conciërge mee gaan rennen -->
+        <div id="reinforcementBanner" class="hidden pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md">
+            <div id="reinforcementCard" class="alert-banner bg-red-600 text-white px-4 py-2.5 rounded-2xl border-2 border-amber-300 shadow-2xl text-center">
+                <div id="reinforcementTitle" class="font-extrabold text-sm sm:text-base tracking-wide uppercase">
+                    🚨 DE CONCIËRGE RENT MEE!
+                </div>
+                <div id="reinforcementSub" class="text-xs text-amber-100 font-semibold">
+                    Hij is groter, sneller en springt hoger!
+                </div>
+            </div>
+        </div>
+
+        <!-- TOP HUD (Heads-Up Display) -->
+        <div id="hud" class="hidden absolute top-0 left-0 right-0 p-3 sm:p-4 flex justify-between items-start pointer-events-none z-10 gap-2">
+            <!-- Links: Levens, Afstand, Munten & Dash -->
+            <div class="flex flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Levens -->
+                    <div class="bg-slate-900/90 text-white px-3 py-1.5 rounded-2xl border-2 border-red-500/70 shadow-lg flex items-center gap-1">
+                        <span id="livesDisplay" class="text-base sm:text-lg tracking-tight">❤️❤️❤️</span>
+                    </div>
+
+                    <!-- Afstand -->
+                    <div class="bg-slate-900/90 text-white px-3.5 py-1.5 rounded-2xl border-2 border-slate-700 shadow-lg flex items-center gap-2">
+                        <span class="text-lg">🏃‍♂️</span>
+                        <div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Afstand</div>
+                            <div id="scoreDisplay" class="text-base sm:text-lg font-bold text-amber-400 font-mono leading-tight">0 m</div>
+                        </div>
+                    </div>
+
+                    <!-- Munten -->
+                    <div class="bg-slate-900/90 text-white px-3.5 py-1.5 rounded-2xl border-2 border-amber-500/60 shadow-lg flex items-center gap-2">
+                        <span class="text-lg">🪙</span>
+                        <div>
+                            <div class="text-[9px] uppercase tracking-wider text-amber-300 font-bold">Munten</div>
+                            <div id="hudCoinsDisplay" class="text-base sm:text-lg font-bold text-amber-300 font-mono leading-tight">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                    <div id="campaignHudLabel" class="hidden bg-slate-900/85 px-3 py-1 rounded-xl border border-slate-700 text-[11px] font-bold text-violet-200"></div>
+                    <!-- Dash Cooldown Balkje -->
+                    <div class="bg-slate-900/85 px-3 py-1 rounded-xl border border-slate-700 flex items-center gap-2 w-fit">
+                    <span class="text-[11px] font-bold text-cyan-300">⚡ DASH (Shift/E):</span>
+                    <div class="w-20 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                        <div id="dashBar" class="h-full bg-cyan-400 transition-all duration-75" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Midden: Gevaar-meter, Achtervolgers-teller & Buffs -->
+            <div class="flex flex-col items-center gap-1.5">
+                <div class="bg-slate-900/90 px-3.5 py-1.5 rounded-2xl border-2 border-slate-700 shadow-lg flex flex-col items-center min-w-[175px] sm:min-w-[265px]">
+                    <div class="flex justify-between w-full text-[11px] sm:text-xs font-bold mb-1 gap-2">
+                        <span class="text-red-400 truncate max-w-[155px]">😡 <span id="hudChaserStatus">1 Achtervolger</span></span>
+                        <span id="dangerLabel" class="text-emerald-400">Veilig</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600 p-0.5">
+                        <div id="dangerBar" class="h-full bg-gradient-to-r from-red-600 via-amber-400 to-emerald-400 rounded-full transition-all duration-100" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <!-- Actieve Power-up Badges -->
+                <div id="activeBuffs" class="flex gap-1.5 flex-wrap justify-center">
+                    <span id="badgeShield" class="hidden bg-sky-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow border border-white animate-bounce">
+                        📄 Doktersbriefje
+                    </span>
+                    <span id="badgeBoost" class="hidden bg-amber-500 text-slate-950 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow border border-white animate-pulse">⚡ Cafeïne Boost</span>
+                    <span id="badgeSpring" class="hidden bg-fuchsia-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow border border-white">🌀 Springveren</span>
+                    <span id="badgeMagnet" class="hidden bg-violet-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow border border-white">🧲 Muntmagneet</span>
+                    <span id="badgeSlow" class="hidden bg-cyan-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow border border-white">⏳ Tijdvertraging</span>
+                </div>
+            </div>
+
+            <!-- Rechts: Mute Knop -->
+            <button id="muteBtn" class="pointer-events-auto bg-slate-900/90 hover:bg-slate-800 text-white p-2.5 sm:p-3 rounded-2xl border-2 border-slate-700 shadow-lg text-lg sm:text-xl transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="Geluid aan/uit (M)">
+                <span id="muteIcon">🔊</span>
+                <span class="hidden sm:inline text-[11px] font-bold text-slate-300">[M]</span>
+            </button>
+        </div>
+
+        <!-- MOBIELE TOUCH CONTROLS -->
+        <div id="mobileControls" class="hidden sm:hidden absolute bottom-3 left-3 right-3 flex justify-between items-end pointer-events-none z-10">
+            <div class="flex flex-col gap-2 pointer-events-auto">
+                <div class="flex gap-2">
+                    <button id="touchLeftBtn" class="bg-slate-900/85 active:bg-slate-700 text-white font-bold w-14 h-14 rounded-2xl border-2 border-slate-500 shadow-lg text-xl backdrop-blur-sm flex items-center justify-center">
+                        ⬅️
+                    </button>
+                    <button id="touchRightBtn" class="bg-slate-900/85 active:bg-slate-700 text-white font-bold w-14 h-14 rounded-2xl border-2 border-slate-500 shadow-lg text-xl backdrop-blur-sm flex items-center justify-center">
+                        ➡️
+                    </button>
+                </div>
+                <button id="touchDuckBtn" class="bg-indigo-600/85 active:bg-indigo-500 text-white font-bold h-11 rounded-2xl border-2 border-indigo-300 shadow-lg text-sm backdrop-blur-sm">
+                    ⬇️ BUKKEN
+                </button>
+            </div>
+
+            <div class="flex gap-2 items-end pointer-events-auto">
+                <button id="touchDashBtn" class="bg-cyan-500/90 active:bg-cyan-400 text-slate-950 font-extrabold px-4 h-14 rounded-2xl border-2 border-cyan-200 shadow-lg text-sm backdrop-blur-sm">
+                    ⚡ DASH
+                </button>
+                <button id="touchJumpBtn" class="bg-amber-500/90 active:bg-amber-400 text-slate-950 font-extrabold px-6 h-16 rounded-2xl border-2 border-amber-200 shadow-lg text-base backdrop-blur-sm">
+                    ⬆️ SPRING
+                </button>
+            </div>
+        </div>
+
+        <!-- STARTSCHERM OVERLAY -->
+        <div id="startScreen" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-20 overflow-y-auto">
+            <div class="landing-panel bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-4 border-amber-400 text-center relative my-auto">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="bg-red-600 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow">
+                        🚨 WEBSITE CLASSICS · 2.5D PLATFORMER
+                    </span>
+                    <div class="bg-amber-100 border-2 border-amber-400 text-amber-900 px-3 py-1 rounded-full font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>🪙</span>
+                        <span id="startCoinsDisplay" class="font-mono">0</span>
+                        <span>Munten</span>
+                    </div>
+                </div>
+
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-1.5">
+                    Detention <span class="text-red-600 underline decoration-amber-400">Dash</span>
+                </h1>
+                <p class="text-slate-600 text-xs sm:text-sm mb-3.5">
+                    Ontsnap door 20 langer ontworpen scholen met eigen routes, vloeren en obstakels. Of start de originele Classic-run; verzamel munten voor outfits en mystery packs.
+                </p>
+
+                <div class="mode-picker" aria-label="Kies een spelmodus">
+                    <button id="openCampaignBtn" type="button" class="mode-card mode-card--normal">
+                        <span class="mode-card__icon">🗺️</span><span><b>Normaal</b><small>20 nieuwe schoollevels · vijf moeilijkheidsgraden</small></span>
+                    </button>
+                    <button id="startBtn" type="button" class="mode-card mode-card--classic">
+                        <span class="mode-card__icon">🕹️</span><span><b>Classic</b><small>De originele Detention Dash, ongewijzigd</small></span>
+                    </button>
+                </div>
+
+                <!-- Docent & Conciërge Namen Input -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-amber-50 p-3 rounded-2xl border-2 border-amber-200 mb-3.5 text-left">
+                    <div>
+                        <label for="teacherNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-amber-900 mb-1">
+                            😡 Hoofd-docent naam:
+                        </label>
+                        <input type="text" id="teacherNameInput" maxlength="20" placeholder="Meneer Van Dijk" value="Meneer Van Dijk"
+                            class="w-full px-3 py-1.5 rounded-xl border-2 border-amber-300 focus:border-red-500 focus:outline-none font-bold text-slate-800 bg-white text-sm">
+                    </div>
+                    <div>
+                        <label for="janitorNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-amber-900 mb-1">
+                            🧹 Grote Conciërge naam:
+                        </label>
+                        <input type="text" id="janitorNameInput" maxlength="20" placeholder="Conciërge Henk" value="Conciërge Henk"
+                            class="w-full px-3 py-1.5 rounded-xl border-2 border-amber-300 focus:border-red-500 focus:outline-none font-bold text-slate-800 bg-white text-sm">
+                    </div>
+                </div>
+
+                <!-- Besturing & Tips Grid -->
+                <div class="grid grid-cols-2 gap-2 text-left text-[11px] sm:text-xs mb-3.5">
+                    <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1">🎮 Platformer Besturing</div>
+                        <div class="text-slate-600">• <strong>A/D of ⬅️/➡️</strong>: Rennen & sturen</div>
+                        <div class="text-slate-600">• <strong>Spatie / W / ⬆️</strong>: Spring (2x)</div>
+                        <div class="text-slate-600">• <strong>S / ⬇️</strong>: Bukken • <strong>Shift / E</strong>: Dash</div>
+                    </div>
+                    <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1">🚨 Achtervolgers & Actie</div>
+                        <div class="text-slate-600">• 😡 <strong>Horde docenten</strong>: Springt mee omhoog</div>
+                        <div class="text-slate-600">• 🧹 <strong>Conciërge</strong>: Groter, sneller & sterker!</div>
+                        <div class="text-slate-600">• 👟 <strong>Kopstoot</strong>: Land OP patrouilles (+3 🪙)</div>
+                    </div>
+                </div>
+
+                <!-- Record & Huidige Outfit -->
+                <div class="flex justify-between items-center bg-slate-100 px-4 py-2 rounded-xl mb-3.5 text-xs sm:text-sm font-bold text-slate-700">
+                    <span>🏆 Record: <span id="startHighscore" class="text-amber-600 font-mono">0 m</span></span>
+                    <span>👕 Outfit: <span id="startActiveSkin" class="text-indigo-600">Standaard Leerling</span></span>
+                </div>
+
+                <button id="openShopFromStartBtn" class="arcade-btn w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-base sm:text-lg py-3 px-4 rounded-2xl border-2 border-slate-900 cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>🛒</span><span>SHOP</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- CAMPAGNEKAART: 20 levels, vijf moeilijkheidsgraden -->
+        <div id="campaignScreen" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 z-30 overflow-y-auto">
+            <section class="campaign-panel">
+                <header class="campaign-header">
+                    <div><p class="campaign-kicker">NORMAAL · SCHOOLTOUR</p><h2>De grote ontsnappingsroute</h2><p id="campaignProgressText">Level 1 vrij · speel je route vrij</p></div>
+                    <button id="closeCampaignBtn" type="button" aria-label="Terug naar startscherm">✕</button>
+                </header>
+                <div id="campaignLevels" class="campaign-levels" role="list" aria-label="20 levels"></div>
+                <footer class="campaign-footer"><span>💡 Spring op patrouilles en gebruik je dash om te ontsnappen.</span><button type="button" id="campaignBackBtn">Terug</button></footer>
+            </section>
+        </div>
+
+        <!-- LEVEL VOLTOOID -->
+        <div id="levelClearScreen" class="hidden absolute inset-0 bg-emerald-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 z-50">
+            <section class="level-clear-card">
+                <div class="finish-confetti" aria-hidden="true">✦　✧　✦</div>
+                <div class="level-clear-icon">🏁</div><p class="campaign-kicker">SCHOOLLEVEL VOLTOOID · ROUTE VRIJ</p>
+                <h2 id="levelClearTitle">Goed ontsnapt!</h2><p id="levelClearSub">De volgende school wacht.</p>
+                <div class="finish-stats">
+                    <div><small>AFSTAND</small><b id="finishDistance">0 m</b></div>
+                    <div><small>MUNTEN GEVONDEN</small><b id="finishCoins">0</b></div>
+                    <div><small>VRIJSPEELBONUS</small><b id="finishReward">+0 🪙</b></div>
+                </div>
+                <div class="finish-progress"><div class="finish-progress__labels"><span>CAMPAIGN ROUTE</span><b id="finishProgressText">1 / 20</b></div><div class="finish-progress__track"><i id="finishProgressBar"></i></div></div>
+                <div class="level-clear-actions">
+                    <button id="nextLevelBtn" class="arcade-btn">Volgende level →</button>
+                    <button id="replayLevelBtn" class="level-secondary-btn">Opnieuw spelen</button>
+                    <button id="levelMapBtn" class="level-secondary-btn">Naar de levelkaart</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- KANTINE & OUTFIT SHOP MODAL -->
+        <div id="shopModal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 z-40">
+            <div class="bg-slate-900 text-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border-4 border-amber-400 overflow-hidden">
+                <!-- Shop Header -->
+                <div class="p-4 sm:p-5 bg-slate-800 border-b-2 border-slate-700 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-amber-400 flex items-center gap-2">
+                            <span>🛒</span> Kantine & Outfit Shop
+                        </h2>
+                        <p class="text-xs text-slate-400">Koop nieuwe looks en handige school-upgrades!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-950 border-2 border-amber-400 px-3.5 py-1.5 rounded-2xl flex items-center gap-2">
+                            <span class="text-lg">🪙</span>
+                            <span id="shopCoinsDisplay" class="font-mono font-extrabold text-amber-400 text-base sm:text-lg">0</span>
+                        </div>
+                        <button id="closeShopBtn" class="bg-slate-700 hover:bg-slate-600 text-white font-bold w-10 h-10 rounded-xl border border-slate-500 flex items-center justify-center text-lg cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categorie Tabs -->
+                <div class="flex border-b border-slate-700 bg-slate-800/60 px-4 pt-2 gap-2 shop-tabs">
+                    <button id="tabOutfits" class="px-4 py-2 rounded-t-xl font-bold text-sm bg-slate-700 text-slate-300 cursor-pointer is-active">
+                        👕 Outfits
+                    </button>
+                    <button id="tabPacks" class="px-4 py-2 rounded-t-xl font-bold text-sm bg-slate-700 text-slate-300 hover:bg-slate-600 cursor-pointer">
+                        🎁 Mystery Packs
+                    </button>
+                    <button id="tabUpgrades" class="px-4 py-2 rounded-t-xl font-bold text-sm bg-slate-700 text-slate-300 hover:bg-slate-600 cursor-pointer">
+                        ⚡ Upgrades
+                    </button>
+                </div>
+                <div id="packReveal" class="pack-reveal hidden" aria-live="polite"></div>
+
+                <!-- Shop Items Container -->
+                <div id="shopItemsContainer" class="p-4 sm:p-5 overflow-y-auto shop-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                    <!-- Wordt dynamisch gevuld via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY (HUISWERKLOKAAL LEVENSLANG) -->
+        <div id="gameOverScreen" class="hidden absolute inset-0 jail-bars bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-30 overflow-y-auto">
+            <div id="verdictCard" class="slam-animation bg-slate-900 text-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border-4 border-red-600 text-center relative my-auto">
+                <div class="inline-block bg-red-600 text-white font-mono text-xs font-bold uppercase tracking-widest px-4 py-1 rounded-lg border-2 border-red-300 shadow-lg mb-2">
+                    🔒 HUISWERKLOKAAL — LEVENSLANG
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-red-500 mb-1">
+                    GEPAKT!
+                </h2>
+                <p id="caughtByText" class="text-slate-300 text-xs sm:text-sm mb-3">
+                    Meneer Van Dijk heeft je in de kraag gevat!
+                </p>
+
+                <!-- Visuele Stapel Huiswerk & Tralies Illustratie -->
+                <div class="flex justify-center items-center gap-3 bg-slate-950/80 border border-slate-700 rounded-2xl py-2.5 px-4 mb-3">
+                    <span class="text-3xl">📚</span>
+                    <div class="text-left">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                            📜 JOUW LEVENSLANGE STRAF:
+                        </div>
+                        <div id="punishmentText" class="text-sm sm:text-base font-bold text-white leading-snug">
+                            "4.892 bladzijden wiskunde maken zonder rekenmachine!"
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistieken -->
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <div class="bg-slate-800 p-2.5 rounded-2xl border border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Afstand</div>
+                        <div id="finalDistance" class="text-base sm:text-lg font-extrabold text-amber-400 font-mono">0 m</div>
+                    </div>
+                    <div class="bg-slate-800 p-2.5 rounded-2xl border border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Munten</div>
+                        <div id="finalCoinsEarned" class="text-base sm:text-lg font-extrabold text-yellow-300 font-mono">+0</div>
+                    </div>
+                    <div class="bg-slate-800 p-2.5 rounded-2xl border border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Gestuiterd</div>
+                        <div id="finalStomps" class="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">0x</div>
+                    </div>
+                    <div class="bg-slate-800 p-2.5 rounded-2xl border border-slate-700">
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Record</div>
+                        <div id="finalHighscore" class="text-base sm:text-lg font-extrabold text-sky-400 font-mono">0 m</div>
+                    </div>
+                </div>
+
+                <div id="newRecordBadge" class="hidden mb-3 bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-bold py-1 px-3 rounded-full">
+                    🎉 NIEUW SCHOOLRECORD!
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="restartBtn" class="danger-btn flex-[2] bg-red-600 hover:bg-red-500 text-white font-extrabold text-base sm:text-lg py-3.5 px-5 rounded-2xl border-2 border-red-200 cursor-pointer">
+                        🔄 Opnieuw Ontsnappen!
+                    </button>
+                    <button id="openShopFromGameOverBtn" class="arcade-btn flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-2xl border-2 border-indigo-200 cursor-pointer">
+                        🛒 Shop (<span id="gameOverTotalCoins">0</span> 🪙)
+                    </button>
+                </div>
+                <button id="changeTeacherBtn" class="mt-2.5 text-slate-400 hover:text-white text-xs font-bold underline cursor-pointer">
+                    ✏️ Terug naar hoofdmenu / andere namen kiezen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="detention-dash.js" defer></script>
+</body>
+</html>
